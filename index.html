@@ -1391,7 +1391,10 @@ Información del enlace: ${infoEnlace}`;
       plans = rawPlans.map(p => ({
         ...p,
         lon: p.lon !== undefined ? p.lon : p.lng,
-        locationName: p.locationName !== undefined ? p.locationName : (p.location || '')
+        locationName: p.locationName !== undefined ? p.locationName : (p.location || ''),
+        links: Array.isArray(p.links)
+          ? p.links.map(l => (typeof l === 'string' ? l : (l && l.url ? l.url : ''))).filter(Boolean)
+          : []
       }));
 
       if (Array.isArray(data.categories)) categories = data.categories;
@@ -1404,7 +1407,7 @@ Información del enlace: ${infoEnlace}`;
     }
   };
   reader.readAsText(file);
-  }
+}
     
     function renderAll() {
       renderCategoryFilters();
