@@ -1,37 +1,34 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MendiGo — Planificador de Rutas</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MendiGo - Rutas de Montaña</title>
+  <meta name="theme-color" content="#1b4332">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #f1f5f9;
+      --primary: #1b4332;
+      --primary-light: #2d6a4f;
+      --accent: #d97706;
+      --bg: #f3f4f6;
       --card: #ffffff;
-      --primary: #064e3b;
-      --primary-mid: #047857;
-      --primary-light: #d1fae5;
-      --accent: #f59e0b;
-      --accent-dark: #d97706;
-      --danger: #ef4444;
-      --danger-light: #fee2e2;
-      --warn: #f59e0b;
-      --warn-light: #fef3c7;
-      --success: #10b981;
-      --success-light: #d1fae5;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --nav-h: 66px;
-      --header-h: 64px;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100dvh;
@@ -40,2237 +37,1380 @@
       overflow: hidden;
     }
 
-    /* HEADER */
+    /* Header */
     header {
-      height: var(--header-h);
-      background: linear-gradient(135deg, #022c22 0%, #064e3b 60%, #065f46 100%);
-      color: #fff;
-      padding: 8px 14px;
+      background: var(--primary);
+      color: white;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
       z-index: 1000;
-      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: rgba(255,255,255,0.12);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0;
-    }
-    .brand-info { min-width: 0; }
-    .brand-title-row { display: flex; align-items: center; gap: 6px; }
-    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
-    .saved-badge {
-      font-size: 11px; font-weight: 600;
-      background: rgba(16, 185, 129, 0.25);
-      color: #a7f3d0;
-      padding: 2px 8px; border-radius: 999px;
-      white-space: nowrap;
-    }
-    .brand-stats {
-      font-size: 11.5px; color: #a7f3d0;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      margin-top: 1px;
-    }
-    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 10px; border: none;
-      background: rgba(255,255,255,0.14); color: #fff;
-      font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .icon-btn:active { transform: scale(0.95); }
-    .add-btn {
-      height: 36px; padding: 0 13px; border-radius: 10px; border: none;
-      background: var(--accent); color: #1e1b18;
-      font-weight: 800; font-size: 13.5px; cursor: pointer;
-      display: flex; align-items: center; gap: 4px;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
-    }
-    .add-btn:active { transform: scale(0.96); }
 
-    /* MAIN VIEWS */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: white;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* Category Filter Bar */
+    .filter-bar {
+      background: var(--card);
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      z-index: 900;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Main Content */
     main {
       flex: 1;
       position: relative;
       overflow: hidden;
     }
+
     .view {
-      position: absolute;
-      inset: 0;
+      display: none;
+      height: 100%;
+      width: 100%;
       overflow-y: auto;
-      display: none;
-      padding-bottom: 24px;
     }
-    .view.active { display: block; }
-    #view-map { overflow: hidden; padding-bottom: 0; }
-    #map { width: 100%; height: 100%; z-index: 1; }
 
-    /* MAP PLACE SEARCH BAR */
-    .map-search-wrap {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 800;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: none;
+    .view.active {
+      display: block;
     }
-    .map-search-bar {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius: 14px;
-      padding: 6px 10px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      gap: 6px;
-    }
-    .map-search-bar input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      min-width: 0;
-    }
-    .map-search-btn {
-      border: none;
-      background: var(--primary-mid);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12.5px;
-      padding: 6px 11px;
-      border-radius: 9px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .map-clear-btn {
-      border: none;
-      background: #e2e8f0;
-      color: #475569;
-      width: 24px; height: 24px;
-      border-radius: 50%;
-      font-size: 12px;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .map-search-results {
-      pointer-events: auto;
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-      border: 1px solid var(--border);
-      max-height: 240px;
-      overflow-y: auto;
-      display: none;
-    }
-    .search-result-group {
-      padding: 6px 12px 2px;
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: #f8fafc;
-    }
-    .search-result-item {
-      padding: 9px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 13px;
-    }
-    .search-result-item:last-child { border-bottom: none; }
-    .search-result-item:active { background: #f1f5f9; }
-    .search-result-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    /* MAP CONTROLS & NEARBY SHEET */
-    .map-floating-tools {
-      position: absolute;
-      right: 10px;
-      top: 66px;
-      z-index: 750;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    #view-map {
+      overflow: hidden;
     }
-    .map-pill-btn {
-      background: rgba(255,255,255,0.95);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-      cursor: pointer;
-      display: flex; align-items: center; gap: 5px;
+
+    #map {
+      width: 100%;
+      height: 100%;
     }
-    .nearby-sheet {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      z-index: 820;
-      background: rgba(255,255,255,0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      box-shadow: 0 -2px 20px rgba(15,23,42,0.2);
-      border: 1px solid var(--border);
-      padding: 12px;
-      max-height: 44%;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .nearby-sheet.open { display: flex; }
-    .nearby-header {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .nearby-title { font-weight: 800; font-size: 14px; color: var(--primary); }
-    .nearby-sub { font-size: 11.5px; color: var(--muted); }
-    .radius-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .radius-pill {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .radius-pill.active {
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      bottom: 74px;
+      right: 16px;
       background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .nearby-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nearby-item {
+      color: white;
+      border: none;
+      border-radius: 28px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      cursor: pointer;
+      z-index: 1000;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #f8fafc;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-    }
-    .nearby-item-left { min-width: 0; flex: 1; }
-    .nearby-item-name {
-      font-weight: 700; font-size: 13px;
-      display: flex; align-items: center; gap: 6px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .nearby-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .dist-badge {
-      background: #e0f2fe; color: #0369a1;
-      font-weight: 800; font-size: 11.5px;
-      padding: 3px 8px; border-radius: 8px; white-space: nowrap;
+      gap: 6px;
     }
 
-    /* BOTTOM NAV */
+    /* Bottom Navigation */
     nav.bottom-nav {
-      height: var(--nav-h);
-      background: #ffffff;
+      background: var(--card);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px;
-      gap: 6px;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0;
       z-index: 1000;
-      flex-shrink: 0;
     }
+
     .nav-item {
+      background: none;
       border: none;
-      background: transparent;
-      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 2px;
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 700;
       cursor: pointer;
+      padding: 4px 10px;
     }
-    .nav-item .nav-ico { font-size: 19px; line-height: 1.1; }
+
     .nav-item.active {
-      background: var(--primary-light);
       color: var(--primary);
     }
 
-    /* SHARED CONTAINERS & CARDS */
-    .container { padding: 12px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-      border: 1.5px solid var(--border);
+    .nav-item span.icon {
+      font-size: 1.2rem;
     }
-    .card.status-done { border-color: #6ee7b7; background: linear-gradient(to bottom, #ffffff, #f0fdf4); }
-    .card.status-partial { border-color: #fcd34d; background: linear-gradient(to bottom, #ffffff, #fffbeb); }
-    .card.status-pending { border-color: #fca5a5; }
 
-    /* FILTER BAR */
-    .filter-box {
-      background: #fff;
-      border-radius: var(--radius);
-      padding: 11px;
+    /* List View */
+    .container {
+      padding: 14px;
+      padding-bottom: 85px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      background: white;
+    }
+
+    .plan-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .plan-header {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
     }
-    .search-input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      background: #f8fafc;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--primary-mid); background: #fff; }
-    .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      font-size: 12px;
+
+    .plan-title {
       font-weight: 700;
-      white-space: nowrap;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .plan-loc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .plan-notes {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      color: #374151;
+    }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .link-pill {
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #1e40af;
+      border: 1px solid #c7d2fe;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* ROUTE CARD DETAILS */
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .cat-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700;
-      background: var(--primary-light); color: var(--primary);
-    }
-    .sub-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700;
-      background: #e0e7ff; color: #3730a3;
-    }
-    .alt-pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 4px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700;
-      background: #f1f5f9; color: #334155;
-    }
-    .status-pill {
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 800;
-    }
-    .status-pill.done { background: var(--success-light); color: #065f46; }
-    .status-pill.partial { background: var(--warn-light); color: #92400e; }
-    .status-pill.pending { background: var(--danger-light); color: #991b1b; }
-
-    .site-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
-    .site-loc { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
-    .site-desc {
-      font-size: 13px; color: #334155; background: #f8fafc;
-      padding: 7px 10px; border-radius: 10px; margin-bottom: 8px;
-      border-left: 3px solid var(--primary-mid);
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
     }
 
-    /* LINKS / VARIANTS */
-    .links-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .link-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-    }
-    .link-row.done { background: #ecfdf5; border-color: #a7f3d0; }
-    .link-check {
-      width: 24px; height: 24px; border-radius: 50%;
-      border: 2px solid #cbd5e1;
-      background: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900; color: transparent;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .link-row.done .link-check {
-      background: var(--success); border-color: var(--success); color: #fff;
-    }
-    .link-main {
-      flex: 1; min-width: 0; text-decoration: none; color: var(--text);
-      font-weight: 700; font-size: 13.5px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .link-main span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .plat-badge {
-      font-size: 11px; font-weight: 800; padding: 3px 8px;
-      border-radius: 8px; background: #fff; border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .add-variant-btn {
-      width: 100%; margin-top: 6px; padding: 8px;
-      border-radius: 11px; border: 1.5px dashed #cbd5e1;
-      background: transparent; color: var(--muted);
-      font-weight: 700; font-size: 12.5px; cursor: pointer;
-    }
-    .add-variant-btn:active { background: #f1f5f9; }
-
-    /* GPX BOX */
-    .gpx-strip {
-      margin-top: 8px; padding: 8px 10px;
-      border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; color: #1e40af; font-weight: 700;
+    /* Roulette View */
+    .wheel-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
     }
 
-    /* COMMENTS */
-    .comments-box { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .comments-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.4px; margin-bottom: 6px; }
-    .comment-item {
-      font-size: 12.5px; background: #f8fafc; padding: 6px 10px;
-      border-radius: 9px; margin-bottom: 5px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-    .comment-form { display: flex; gap: 6px; }
-    .comment-form input {
-      flex: 1; padding: 7px 11px; border-radius: 999px;
-      border: 1px solid var(--border); font-size: 13px; background: #f8fafc;
-    }
-    .comment-form button {
-      width: 32px; height: 32px; border-radius: 50%; border: none;
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer;
+    #wheel-canvas {
+      max-width: 100%;
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
     }
 
-    /* CARD FOOTER ACTIONS */
-    .card-actions {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-    }
-    .act-btn {
-      padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f8fafc; font-weight: 700; font-size: 12.5px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
-      color: var(--text);
-    }
-    .act-btn.del { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-    .act-btn:active { transform: scale(0.97); }
-
-    /* BACKUP SECTION */
-    .backup-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-    .backup-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
-    .backup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-secondary {
-      padding: 10px; border-radius: 11px; border: 1px solid var(--border);
-      background: #f8fafc; font-weight: 700; font-size: 13px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
     .btn-primary {
-      padding: 11px 14px; border-radius: 11px; border: none;
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 13.5px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    details.import-details { margin-top: 10px; }
-    details.import-details summary {
-      font-weight: 800; font-size: 13px; color: var(--primary-mid); cursor: pointer; padding: 4px 0;
-    }
-    .import-area { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-    .import-area textarea {
-      width: 100%; height: 90px; border-radius: 10px; border: 1px solid var(--border);
-      padding: 8px; font-family: monospace; font-size: 11.5px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
     }
 
-    /* ROULETTE */
-    .wheel-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-      padding: 10px 0;
-    }
-    .wheel-container {
-      position: relative; width: 290px; height: 290px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .wheel-pointer {
-      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-      font-size: 28px; z-index: 10; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    }
-    #wheel-canvas { border-radius: 50%; box-shadow: 0 8px 24px rgba(15,23,42,0.18); }
-    .winner-banner {
-      width: 100%; background: linear-gradient(135deg, #064e3b, #047857);
-      color: #fff; border-radius: 14px; padding: 14px; text-align: center;
-      display: none;
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    /* ITINERARY */
-    .itin-stop {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .itin-num {
-      width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
-      color: #fff; font-weight: 800; font-size: 12.5px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-
-    /* MODALS */
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      z-index: 2000; display: none; align-items: flex-end; justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      background: #fff; width: 100%; max-width: 600px; max-height: 92dvh;
-      border-radius: 22px 22px 0 0; padding: 16px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 11px;
-    }
-    @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; }
-      .modal-sheet { border-radius: 20px; }
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; }
-    .modal-head h2 { font-size: 17px; font-weight: 800; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12px; font-weight: 800; color: #334155; }
-    .field input, .field select, .field textarea {
-      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
-      font-size: 14px; background: #f8fafc;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* CUSTOM MAP PINS */
-    .custom-pin {
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; border: 2.5px solid #fff;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
-      color: #fff; font-weight: 800; font-size: 12px;
-    }
-    .pin-label-tag {
-      background: rgba(15, 23, 42, 0.85); color: #fff;
-      padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
-      white-space: nowrap; margin-top: 2px;
-    }
-    .search-target-pin {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #2563eb; border: 3px solid #fff;
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3), 0 4px 10px rgba(0,0,0,0.35);
-      color: #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
 
-    /* TOAST */
-    .toast {
-      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; z-index: 3000;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-      white-space: nowrap;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .toast.show { opacity: 1; }
 
-    .empty-state {
-      text-align: center; padding: 28px 16px;
-      background: #fff; border-radius: var(--radius);
-      border: 1.5px dashed #cbd5e1;
+    .modal {
+      background: white;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
-    .empty-state h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .empty-state p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ai-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 11px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ai-box label {
+      color: #065f46;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .suggestions {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 130px;
+      overflow-y: auto;
+      background: white;
+      margin-top: 4px;
+    }
+
+    .suggestion-item {
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .suggestion-item:hover {
+      background: #f3f4f6;
+    }
+
+    .custom-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      font-size: 15px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- TOP HEADER -->
   <header>
     <div class="brand">
-      <div class="brand-logo">⛰️</div>
-      <div class="brand-info">
-        <div class="brand-title-row">
-          <span class="brand-title">MendiGo</span>
-          <span class="saved-badge" id="save-indicator">Guardado ✓</span>
-        </div>
-        <div class="brand-stats" id="header-stats">0 montes · 0 rojos · 0 parciales</div>
-      </div>
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span>MendiGo</span>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" onclick="openSettingsModal()" title="Ajustes y Backup">⚙️</button>
-      <button class="add-btn" onclick="openPlanModal()">+ Añadir</button>
+      <button class="icon-btn" onclick="openModal('modal-categories')">🏷️ Categorías</button>
+      <button class="icon-btn" onclick="openModal('modal-backup')">💾 Backup</button>
+      <button class="icon-btn" onclick="openModal('modal-apikey')">⚙️ IA</button>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
+  <div class="filter-bar" id="category-filter-bar"></div>
+
   <main>
-    <!-- 1. MAP VIEW -->
+    <!-- VISTA MAPA -->
     <section id="view-map" class="view active">
-      <!-- Town / Place Search Bar -->
-      <div class="map-search-wrap">
-        <div class="map-search-bar">
-          <span>🔍</span>
-          <input type="text" id="map-place-input" placeholder="Buscar pueblo, valle o zona (ej. Benasque, Isaba)..." autocomplete="off" />
-          <button class="map-clear-btn" id="map-clear-search" onclick="clearMapPlaceSearch()" title="Limpiar búsqueda">✕</button>
-          <button class="map-search-btn" onclick="triggerPlaceSearch()">Buscar</button>
-        </div>
-        <div class="map-search-results" id="map-search-results"></div>
-      </div>
-
-      <!-- Floating Map Tools -->
-      <div class="map-floating-tools">
-        <button class="map-pill-btn" onclick="cycleTileLayer()" id="tile-toggle-btn">🗺️ Topo</button>
-        <button class="map-pill-btn" onclick="fitAllPins()">🎯 Centrar</button>
-        <button class="map-pill-btn" onclick="toggleAllGpx()" id="gpx-toggle-btn">〰️ GPX</button>
-      </div>
-
-      <!-- Map Canvas -->
       <div id="map"></div>
-
-      <!-- Empty Map Quick Banner -->
-      <div id="map-empty-banner" style="display:none; position:absolute; bottom:16px; left:12px; right:12px; z-index:780;">
-        <div class="card" style="text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.18);">
-          <div style="font-weight:800; font-size:15px; margin-bottom:4px;">Tu mapa empieza limpio (0 rutas)</div>
-          <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Importa tu archivo <b>.json</b> anterior para recuperar tus montes o añade uno nuevo.</div>
-          <div style="display:flex; gap:8px; justify-content:center;">
-            <button class="btn-primary" onclick="triggerJsonFileInput()">📥 Importar .json</button>
-            <button class="btn-secondary" onclick="openPlanModal()">+ Nuevo sitio</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Nearby Routes Drawer when searching a town/place -->
-      <div class="nearby-sheet" id="nearby-sheet">
-        <div class="nearby-header">
-          <div style="min-width:0;">
-            <div class="nearby-title" id="nearby-place-title">📍 Cerca de...</div>
-            <div class="nearby-sub" id="nearby-place-sub">Rutas guardadas ordenadas por cercanía</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button class="radius-pill" style="background:#d1fae5; color:#065f46; border-color:#6ee7b7;" onclick="addRouteAtSearchedPlace()">+ Ruta aquí</button>
-            <button class="radius-pill" onclick="clearMapPlaceSearch()">✕</button>
-          </div>
-        </div>
-        <div class="radius-pills">
-          <span style="font-size:11px; font-weight:700; color:var(--muted);">Radio:</span>
-          <button class="radius-pill" data-rad="10" onclick="setSearchRadius(10)">10 km</button>
-          <button class="radius-pill active" data-rad="25" onclick="setSearchRadius(25)">25 km</button>
-          <button class="radius-pill" data-rad="50" onclick="setSearchRadius(50)">50 km</button>
-          <button class="radius-pill" data-rad="9999" onclick="setSearchRadius(9999)">Todas</button>
-        </div>
-        <div class="nearby-list" id="nearby-list"></div>
-      </div>
     </section>
 
-    <!-- 2. MIS SITIOS VIEW -->
-    <section id="view-sites" class="view">
+    <!-- VISTA LISTA -->
+    <section id="view-list" class="view">
       <div class="container">
-        <!-- Search & Filters -->
-        <div class="filter-box">
-          <input type="text" class="search-input" id="sites-search" placeholder="🔎 Filtrar por nombre, pueblo, subgrupo o nota..." oninput="renderSites()" />
-          <div class="chips-row" id="status-chips">
-            <button class="chip active" data-status="all" onclick="setStatusFilter('all')">Todos</button>
-            <button class="chip" data-status="pending" onclick="setStatusFilter('pending')">🔴 Pendientes</button>
-            <button class="chip" data-status="partial" onclick="setStatusFilter('partial')">🟡 Parciales</button>
-            <button class="chip" data-status="done" onclick="setStatusFilter('done')">🟢 Hechos</button>
-          </div>
-          <div class="chips-row" id="sub-chips"></div>
-        </div>
-
-        <!-- Sites List -->
-        <div id="sites-list" style="display:flex; flex-direction:column; gap:12px;"></div>
-
-        <!-- JSON Backup & Import Card -->
-        <div class="card backup-card">
-          <h3>💾 COPIA DE SEGURIDAD (JSON)</h3>
-          <p>Exporta tus montes, estados, variantes, tracks GPX y comentarios o carga tu archivo de respaldo anterior.</p>
-          <div class="backup-grid">
-            <button class="btn-secondary" onclick="copyJsonBackup()">📋 Copiar JSON</button>
-            <button class="btn-secondary" onclick="downloadJsonBackup()">⬇️ Descargar .json</button>
-          </div>
-          <details class="import-details" id="import-details">
-            <summary>📥 Importar / Restaurar desde JSON o archivo</summary>
-            <div class="import-area">
-              <input type="file" id="json-file-input" accept=".json,application/json" onchange="handleJsonFileUpload(event)" />
-              <textarea id="json-paste-input" placeholder='O pega aquí el contenido de tu archivo mendigo-backup.json...'></textarea>
-              <div class="backup-grid">
-                <button class="btn-primary" onclick="importFromTextarea('replace')">🔄 Restaurar (Reemplazar)</button>
-                <button class="btn-secondary" onclick="importFromTextarea('merge')">➕ Combinar sin borrar</button>
-              </div>
-            </div>
-          </details>
-        </div>
+        <input type="text" id="list-search" class="search-box" placeholder="Buscar ruta, cima o lugar..." oninput="renderList()">
+        <div id="plans-list"></div>
       </div>
     </section>
 
-    <!-- 3. RULETA VIEW -->
+    <!-- VISTA RULETA -->
     <section id="view-roulette" class="view">
-      <div class="container">
-        <div class="card">
-          <h3 style="font-size:16px; font-weight:800; margin-bottom:8px;">🎲 Ruleta de Rutas</h3>
-          <div class="chips-row" style="margin-bottom:8px;">
-            <button class="chip active" id="r-filter-pending" onclick="setRouletteFilter('pending')">🔴 Solo pendientes</button>
-            <button class="chip" id="r-filter-all" onclick="setRouletteFilter('all')">⛰️ Todos</button>
-            <button class="chip" id="r-mode-elim" onclick="toggleEliminationMode()">🔥 Modo eliminación: OFF</button>
-          </div>
-          <div id="roulette-pool-info" style="font-size:12px; color:var(--muted); margin-bottom:4px;"></div>
-
-          <div class="wheel-wrap">
-            <div class="wheel-container">
-              <div class="wheel-pointer">🔻</div>
-              <canvas id="wheel-canvas" width="290" height="290"></canvas>
-            </div>
-            <div style="display:flex; gap:8px; width:100%;">
-              <button class="btn-primary" style="flex:1;" onclick="spinWheel()">🎲 Girar ruleta</button>
-              <button class="btn-secondary" onclick="resetEliminated()">↺ Reiniciar</button>
-            </div>
-            <div class="winner-banner" id="winner-banner"></div>
-          </div>
+      <div class="container wheel-box">
+        <h3>🎡 Ruleta de Rutas</h3>
+        <label style="font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="elimination-mode" checked>
+          Modo eliminación (descarta hasta que quede 1)
+        </label>
+        <div style="position: relative; width: 290px; height: 290px;">
+          <div style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 24px; z-index: 10;">🔻</div>
+          <canvas id="wheel-canvas" width="290" height="290"></canvas>
+        </div>
+        <div id="wheel-result" style="font-weight: 700; min-height: 24px; color: var(--primary);"></div>
+        <div class="row-gap">
+          <button class="btn-primary" id="btn-spin" onclick="spinWheel()">Girar Ruleta</button>
+          <button class="btn-sm" onclick="resetWheel()">Reiniciar</button>
         </div>
       </div>
     </section>
 
-    <!-- 4. ITINERARIO VIEW -->
+    <!-- VISTA ITINERARIO -->
     <section id="view-itinerary" class="view">
       <div class="container">
-        <div class="card">
-          <h3 style="font-size:16px; font-weight:800; margin-bottom:4px;">🧭 Planificador de Itinerario</h3>
-          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Selecciona varias cimas o rutas para ordenarlas por cercanía y abrir el recorrido en Google Maps.</p>
-
-          <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <select id="itin-select" style="flex:1; padding:9px; border-radius:10px; border:1px solid var(--border); font-size:13.5px;"></select>
-            <button class="btn-primary" onclick="addToItinerary()">+ Añadir</button>
-          </div>
-
-          <div id="itin-stops" style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;"></div>
-          <div id="itin-summary" style="font-size:12.5px; font-weight:700; color:var(--primary); margin-bottom:10px;"></div>
-
-          <div class="backup-grid">
-            <button class="btn-secondary" onclick="optimizeItinerary()">⚡ Ordenar por cercanía</button>
-            <button class="btn-primary" onclick="openItineraryInMaps()">🗺️ Abrir en Maps</button>
-          </div>
+        <h3>🧭 Planificador de Itinerario</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); margin: 4px 0 12px;">
+          Selecciona varias rutas para ordenarlas geográficamente y dibujar el recorrido en el mapa.
+        </p>
+        <div class="row-gap" style="margin-bottom: 12px;">
+          <button class="btn-primary" onclick="optimizeItinerary()">Ordenar ruta más corta</button>
+          <button class="btn-sm" onclick="clearItinerary()">Limpiar</button>
         </div>
+        <div id="itinerary-summary" style="font-weight: 600; font-size: 0.9rem; margin-bottom: 10px; color: var(--primary);"></div>
+        <div id="itinerary-list"></div>
       </div>
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
+  <button class="fab" onclick="openPlanModal()">+ Añadir ruta</button>
+
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="map" onclick="switchTab('map')">
-      <span class="nav-ico">🗺️</span>
-      <span>Mapa</span>
+    <button class="nav-item active" onclick="switchView('map', this)">
+      <span class="icon">🗺️</span><span>Mapa</span>
     </button>
-    <button class="nav-item" data-tab="sites" onclick="switchTab('sites')">
-      <span class="nav-ico">📋</span>
-      <span>Mis Sitios</span>
+    <button class="nav-item" onclick="switchView('list', this)">
+      <span class="icon">📋</span><span>Rutas</span>
     </button>
-    <button class="nav-item" data-tab="roulette" onclick="switchTab('roulette')">
-      <span class="nav-ico">🎲</span>
-      <span>Ruleta</span>
+    <button class="nav-item" onclick="switchView('roulette', this)">
+      <span class="icon">🎡</span><span>Ruleta</span>
     </button>
-    <button class="nav-item" data-tab="itinerary" onclick="switchTab('itinerary')">
-      <span class="nav-ico">🧭</span>
-      <span>Itinerario</span>
+    <button class="nav-item" onclick="switchView('itinerary', this)">
+      <span class="icon">🧭</span><span>Itinerario</span>
     </button>
   </nav>
 
-  <!-- ADD / EDIT PLAN MODAL -->
-  <div class="modal-backdrop" id="plan-modal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h2 id="plan-modal-title">➕ Nuevo Monte / Ruta</h2>
-        <button class="radius-pill" onclick="closePlanModal()">✕</button>
-      </div>
-      <input type="hidden" id="edit-plan-id" />
-
-      <div class="field">
-        <label>Nombre del monte o sitio *</label>
-        <input type="text" id="f-name" placeholder="Ej. Ibón de Acherito" />
+  <!-- MODAL AÑADIR / EDITAR RUTA -->
+  <div class="modal-backdrop" id="modal-plan">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-plan-title">Nueva Ruta</h2>
+        <button class="close-btn" onclick="closeModal('modal-plan')">&times;</button>
       </div>
 
-      <div class="field">
-        <label>Ubicación / Pueblo (busca coordenadas automáticamente)</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="f-location" style="flex:1;" placeholder="Ej. Ansó, La Jacetania" />
-          <button type="button" class="btn-secondary" style="padding:8px 11px;" onclick="geocodeFormLocation()">📍 Buscar</button>
+      <!-- BLOQUE IA -->
+      <div class="ai-box">
+        <label>✨ Autocompletar con IA desde enlace</label>
+        <div class="row-gap">
+          <input type="url" id="ai-link-input" class="form-control" placeholder="Pega link de Wikiloc, YouTube o TikTok...">
+          <button type="button" class="btn-primary" style="padding: 8px 12px; white-space: nowrap;" onclick="autocompletarConIA()">Analizar</button>
         </div>
+        <small id="ai-status" style="display: block; margin-top: 6px; color: #065f46; font-size: 0.8rem;"></small>
       </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label>Latitud *</label>
-          <input type="number" step="any" id="f-lat" placeholder="42.87979" />
-        </div>
-        <div class="field">
-          <label>Longitud *</label>
-          <input type="number" step="any" id="f-lng" placeholder="-0.70715" />
-        </div>
-      </div>
+      <form id="plan-form" onsubmit="savePlan(event)">
+        <input type="hidden" id="plan-id">
 
-      <div class="grid-2">
-        <div class="field">
+        <div class="form-group">
+          <label>Nombre de la ruta o cima *</label>
+          <input type="text" id="plan-name" class="form-control" required placeholder="Ej: Subida al Txindoki">
+        </div>
+
+        <div class="form-group">
           <label>Categoría</label>
-          <select id="f-category"></select>
+          <select id="plan-category" class="form-control"></select>
         </div>
-        <div class="field">
-          <label>Subgrupo / Zona (opcional)</label>
-          <input type="text" id="f-subgroup" placeholder="Ej. Pirineos, Navarra..." />
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label>Altitud (m) (opcional)</label>
-          <input type="number" id="f-altitude" placeholder="Ej. 2700" />
-        </div>
-        <div class="field">
-          <label>Track GPX (opcional)</label>
-          <input type="file" id="f-gpx" accept=".gpx" style="font-size:12px; padding:6px;" />
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Notas / Descripción</label>
-        <textarea id="f-desc" rows="2" placeholder="Desnivel, refugio, época recomendada..."></textarea>
-      </div>
-
-      <div class="field">
-        <label>Enlaces / Variantes (Wikiloc, TikTok, Instagram, Maps...)</label>
-        <div id="f-links-container" style="display:flex; flex-direction:column; gap:6px;"></div>
-        <button type="button" class="add-variant-btn" onclick="addFormLinkRow()">+ Añadir enlace / variante</button>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:4px;">
-        <button type="button" class="btn-secondary" style="flex:1;" onclick="closePlanModal()">Cancelar</button>
-        <button type="button" class="btn-primary" style="flex:2;" onclick="savePlanFromModal()">💾 Guardar sitio</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- QUICK ADD VARIANT MODAL -->
-  <div class="modal-backdrop" id="variant-modal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>🔗 Añadir ruta / variante</h2>
-        <button class="radius-pill" onclick="closeVariantModal()">✕</button>
-      </div>
-      <input type="hidden" id="var-plan-id" />
-      <div class="field">
-        <label>Enlace (Wikiloc, TikTok, Instagram, Maps...)</label>
-        <input type="url" id="var-url" placeholder="https://loc.wiki/t/..." />
-      </div>
-      <div class="field">
-        <label>Etiqueta opcional (ej. Circular, A dormir, Invernal)</label>
-        <input type="text" id="var-label" placeholder="Opcional" />
-      </div>
-      <button class="btn-primary" onclick="saveQuickVariant()">Guardar enlace</button>
-    </div>
-  </div>
-
-  <!-- SETTINGS MODAL -->
-  <div class="modal-backdrop" id="settings-modal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>⚙️ Ajustes y Datos</h2>
-        <button class="radius-pill" onclick="closeSettingsModal()">✕</button>
-      </div>
-      <div class="field">
-        <label>Mapa base por defecto</label>
-        <select id="s-tile" onchange="updateSettings()">
-          <option value="topo">Topográfico (OpenTopoMap)</option>
-          <option value="osm">Callejero / Senderos (OSM)</option>
-          <option value="sat">Satélite (Esri)</option>
-        </select>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Tamaño de pines (<span id="s-pinsize-val">24</span>px)</label>
-          <input type="range" id="s-pinsize" min="18" max="36" value="24" oninput="updateSettings()" />
-        </div>
-        <div class="field">
-          <label>Etiquetas en mapa</label>
-          <select id="s-labels" onchange="updateSettings()">
-            <option value="false">Ocultas (solo pin)</option>
-            <option value="true">Mostrar nombres</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label>Sonido en la ruleta</label>
-        <select id="s-sound" onchange="updateSettings()">
-          <option value="true">Activado</option>
-          <option value="false">Silenciado</option>
-        </select>
-      </div>
-      <hr style="border:none; border-top:1px solid var(--border);" />
-      <button class="btn-primary" onclick="closeSettingsModal(); switchTab('sites'); document.getElementById('import-details').open=true;">📥 Ir a Importar / Exportar JSON</button>
-      <button class="act-btn del" style="padding:10px;" onclick="resetAllToZero()">🗑️ Vaciar todas las rutas (volver a 0)</button>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-<script>
-  const STORAGE_KEY = 'mendigo_v11_state';
-
-  const DEFAULT_CATEGORIES = [
-    { id: 'montana', name: 'Montaña / Cimas', emoji: '⛰️', color: '#059669' },
-    { id: 'cascada', name: 'Cascadas / Ibones', emoji: '💧', color: '#0284c7' },
-    { id: 'mirador', name: 'Miradores / Paseos', emoji: '🥾', color: '#d97706' }
-  ];
-
-  const DEFAULT_STATE = {
-    app: 'MendiGo',
-    version: 11,
-    settings: {
-      pinSize: 24,
-      showPinLabels: false,
-      defaultTile: 'topo',
-      startTab: 'map',
-      startCenter: 'fit_all',
-      rouletteSound: true
-    },
-    categories: [...DEFAULT_CATEGORIES],
-    plans: [] // Arranca con 0 rutas
-  };
-
-  let state = loadState();
-  let map = null;
-  let tileLayers = {};
-  let currentTileKey = state.settings.defaultTile || 'topo';
-  let markersLayer = null;
-  let gpxLayer = null;
-  let showAllGpx = true;
-
-  // Map place search state
-  let searchedPlace = null; // { name, fullName, lat, lng }
-  let searchRadiusKm = 25;
-  let searchMarker = null;
-  let searchCircle = null;
-  let searchDebounce = null;
-
-  // Filters
-  let statusFilter = 'all';
-  let subgroupFilter = 'all';
-
-  // Roulette
-  let rouletteFilter = 'pending';
-  let eliminationMode = false;
-  let eliminatedIds = new Set();
-  let wheelAngle = 0;
-  let isSpinning = false;
-
-  // Itinerary
-  let itineraryIds = [];
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          ...DEFAULT_STATE,
-          ...parsed,
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES],
-          plans: Array.isArray(parsed.plans) ? parsed.plans : []
-        };
-      }
-    } catch (e) {
-      console.error('Error cargando estado:', e);
-    }
-    return JSON.parse(JSON.stringify(DEFAULT_STATE));
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const badge = document.getElementById('save-indicator');
-      badge.textContent = 'Guardado ✓';
-      updateHeaderStats();
-    } catch (e) {
-      showToast('⚠️ Memoria llena: reduce tracks GPX');
-    }
-  }
-
-  function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2600);
-  }
-
-  function getPlanStatus(plan) {
-    const links = Array.isArray(plan.links) ? plan.links : [];
-    if (links.length > 0) {
-      const doneCount = links.filter(l => l.done).length;
-      if (doneCount === links.length) return 'done';
-      if (doneCount > 0) return 'partial';
-      return 'pending';
-    }
-    return plan.done ? 'done' : 'pending';
-  }
-
-  function updateHeaderStats() {
-    const total = state.plans.length;
-    let pending = 0, partial = 0, done = 0;
-    state.plans.forEach(p => {
-      const st = getPlanStatus(p);
-      if (st === 'done') done++;
-      else if (st === 'partial') partial++;
-      else pending++;
-    });
-    document.getElementById('header-stats').textContent =
-      `${total} montes · ${pending} rojos · ${partial} parciales · ${done} hechos`;
-
-    const emptyBanner = document.getElementById('map-empty-banner');
-    if (emptyBanner) {
-      emptyBanner.style.display = (total === 0 && !searchedPlace) ? 'block' : 'none';
-    }
-  }
-
-  /* ---------------- NAVIGATION ---------------- */
-  function switchTab(tab) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById(`view-${tab}`).classList.add('active');
-    document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
-
-    if (tab === 'map') {
-      setTimeout(() => { if (map) map.invalidateSize(); }, 60);
-    } else if (tab === 'sites') {
-      renderSites();
-    } else if (tab === 'roulette') {
-      drawWheel();
-    } else if (tab === 'itinerary') {
-      renderItinerary();
-    }
-  }
-
-  /* ---------------- MAP & PLACE SEARCH ---------------- */
-  function initMap() {
-    map = L.map('map', { zoomControl: false }).setView([42.85, -1.5], 8);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    tileLayers = {
-      topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 17,
-        attribution: '© OpenTopoMap'
-      }),
-      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-      }),
-      sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
-        attribution: '© Esri'
-      })
-    };
-
-    currentTileKey = state.settings.defaultTile || 'topo';
-    tileLayers[currentTileKey].addTo(map);
-    updateTileButtonLabel();
-
-    markersLayer = L.layerGroup().addTo(map);
-    gpxLayer = L.layerGroup().addTo(map);
-
-    map.on('contextmenu', (e) => {
-      openPlanModal(null, e.latlng.lat, e.latlng.lng);
-    });
-
-    renderMapMarkers();
-    if (state.plans.length > 0) fitAllPins();
-
-    const input = document.getElementById('map-place-input');
-    input.addEventListener('input', () => {
-      const q = input.value.trim();
-      document.getElementById('map-clear-search').style.display = q || searchedPlace ? 'flex' : 'none';
-      clearTimeout(searchDebounce);
-      if (q.length < 2) {
-        document.getElementById('map-search-results').style.display = 'none';
-        return;
-      }
-      searchDebounce = setTimeout(() => fetchPlaceSuggestions(q), 350);
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        triggerPlaceSearch();
-      }
-    });
-  }
-
-  function cycleTileLayer() {
-    const order = ['topo', 'osm', 'sat'];
-    map.removeLayer(tileLayers[currentTileKey]);
-    currentTileKey = order[(order.indexOf(currentTileKey) + 1) % order.length];
-    tileLayers[currentTileKey].addTo(map);
-    updateTileButtonLabel();
-  }
-
-  function updateTileButtonLabel() {
-    const names = { topo: '🗺️ Topo', osm: '🛣️ Mapa', sat: '🛰️ Satélite' };
-    document.getElementById('tile-toggle-btn').textContent = names[currentTileKey] || '🗺️ Topo';
-  }
-
-  function toggleAllGpx() {
-    showAllGpx = !showAllGpx;
-    document.getElementById('gpx-toggle-btn').style.opacity = showAllGpx ? '1' : '0.5';
-    renderMapMarkers();
-    showToast(showAllGpx ? 'Tracks GPX visibles' : 'Tracks GPX ocultos');
-  }
-
-  function renderMapMarkers() {
-    if (!markersLayer) return;
-    markersLayer.clearLayers();
-    gpxLayer.clearLayers();
-
-    const size = Number(state.settings.pinSize) || 24;
-    const showLabels = Boolean(state.settings.showPinLabels);
-
-    state.plans.forEach(plan => {
-      if (typeof plan.lat !== 'number' || typeof plan.lng !== 'number') return;
-      const status = getPlanStatus(plan);
-      const color = status === 'done' ? '#10b981' : status === 'partial' ? '#f59e0b' : '#ef4444';
-      const cat = state.categories.find(c => c.id === plan.categoryId);
-      const emoji = cat ? cat.emoji : '⛰️';
-
-      const html = `
-        <div style="display:flex; flex-direction:column; align-items:center;">
-          <div class="custom-pin" style="width:${size}px; height:${size}px; background:${color}; font-size:${Math.round(size*0.52)}px;">
-            ${emoji}
+        <div class="form-group">
+          <label>Buscar ubicación (o toca el mapa para fijar)</label>
+          <div class="row-gap">
+            <input type="text" id="plan-location-search" class="form-control" placeholder="Ej: Larraitz, Gipuzkoa" oninput="searchLocationDebounced()">
           </div>
-          ${showLabels ? `<div class="pin-label-tag">${escapeHtml(plan.name)}</div>` : ''}
+          <div id="location-suggestions" class="suggestions" style="display:none;"></div>
         </div>
-      `;
 
-      const icon = L.divIcon({
-        html,
-        className: '',
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2]
-      });
-
-      const linksCount = (plan.links || []).length;
-      const doneCount = (plan.links || []).filter(l => l.done).length;
-      const popupHtml = `
-        <div style="min-width:170px; font-family:inherit;">
-          <div style="font-weight:800; font-size:14px; margin-bottom:2px;">${escapeHtml(plan.name)}</div>
-          <div style="font-size:11.5px; color:#64748b; margin-bottom:6px;">${escapeHtml(plan.location || '')}</div>
-          <div style="font-size:11.5px; font-weight:700; margin-bottom:8px;">
-            Estado: ${doneCount}/${linksCount} rutas hechas ${plan.altitude ? `· ${plan.altitude}m` : ''}
+        <div class="row-gap form-group">
+          <div style="flex:1;">
+            <label>Latitud *</label>
+            <input type="number" step="any" id="plan-lat" class="form-control" required>
           </div>
-          <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:6px; border:none; border-radius:8px; background:#064e3b; color:#fff; font-weight:700; cursor:pointer;">
-            Ver ficha y enlaces
-          </button>
+          <div style="flex:1;">
+            <label>Longitud *</label>
+            <input type="number" step="any" id="plan-lon" class="form-control" required>
+          </div>
         </div>
-      `;
 
-      L.marker([plan.lat, plan.lng], { icon }).bindPopup(popupHtml).addTo(markersLayer);
+        <div class="form-group">
+          <label>Enlaces (Wikiloc, Instagram, TikTok, YouTube)</label>
+          <div id="links-container"></div>
+          <button type="button" class="btn-sm" style="margin-top: 6px;" onclick="addLinkField()">+ Añadir enlace</button>
+        </div>
 
-      if (showAllGpx && plan.gpx && Array.isArray(plan.gpx.points) && plan.gpx.points.length > 1) {
-        L.polyline(plan.gpx.points, {
-          color: color,
-          weight: 4,
-          opacity: 0.85
-        }).bindPopup(`<b>Track GPX:</b> ${escapeHtml(plan.name)} (${plan.gpx.distanceKm || '?'} km)`).addTo(gpxLayer);
-      }
+        <div class="form-group">
+          <label>Notas</label>
+          <textarea id="plan-notes" class="form-control" rows="2" placeholder="Desnivel, fuente de agua, época recomendada..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Guardar Ruta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CATEGORÍAS -->
+  <div class="modal-backdrop" id="modal-categories">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🏷️ Gestionar Categorías</h2>
+        <button class="close-btn" onclick="closeModal('modal-categories')">&times;</button>
+      </div>
+      <div class="row-gap form-group">
+        <input type="text" id="cat-emoji" class="form-control" style="width: 55px; text-align: center;" value="⛰️">
+        <input type="text" id="cat-name" class="form-control" placeholder="Nombre categoría">
+        <input type="color" id="cat-color" value="#2d6a4f" style="height: 38px; width: 46px; border: none;">
+        <button class="btn-primary" style="padding: 8px 12px;" onclick="addCategory()">+</button>
+      </div>
+      <div id="categories-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP JSON -->
+  <div class="modal-backdrop" id="modal-backup">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>💾 Copia de Seguridad (JSON)</h2>
+        <button class="close-btn" onclick="closeModal('modal-backup')">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+        Exporta tus rutas para guardarlas o importa un archivo JSON de una versión anterior.
+      </p>
+      <button class="btn-primary" style="width: 100%; margin-bottom: 12px;" onclick="exportData()">⬇️ Exportar JSON</button>
+      <label class="btn-sm" style="display: block; text-align: center; padding: 10px; cursor: pointer;">
+        ⬆️ Importar JSON
+        <input type="file" accept=".json" style="display: none;" onchange="importData(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- MODAL API KEY GEMINI -->
+  <div class="modal-backdrop" id="modal-apikey">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Configurar API Key de Gemini</h2>
+        <button class="close-btn" onclick="closeModal('modal-apikey')">&times;</button>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 10px;">
+        Se guarda solo en tu navegador (localStorage) para no exponerla en GitHub. Consíguela gratis en <b>aistudio.google.com</b>.
+      </p>
+      <div class="form-group">
+        <input type="password" id="gemini-key-input" class="form-control" placeholder="AIzaSy...">
+      </div>
+      <button class="btn-primary" style="width: 100%;" onclick="saveApiKey()">Guardar API Key</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // --- ESTADO INICIAL ---
+    const DEFAULT_CATEGORIES = [
+      { id: 'cima', name: 'Cima', emoji: '⛰️', color: '#1b4332' },
+      { id: 'circular', name: 'Circular', emoji: '🥾', color: '#2563eb' },
+      { id: 'cascada', name: 'Agua / Cascada', emoji: '💧', color: '#0891b2' },
+      { id: 'vivac', name: 'Vivac / Refugio', emoji: '⛺', color: '#d97706' }
+    ];
+
+    let categories = JSON.parse(localStorage.getItem('mendigo_categories')) || DEFAULT_CATEGORIES;
+    let plans = JSON.parse(localStorage.getItem('mendigo_plans')) || [];
+    let selectedCategoryFilter = 'all';
+    let selectedItineraryIds = [];
+    let wheelPool = [];
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let searchTimer = null;
+
+    // --- INICIALIZAR MAPA ---
+    const map = L.map('map').setView([42.98, -2.15], 8);
+
+    const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '© OpenTopoMap (CC-BY-SA)'
     });
-  }
 
-  function fitAllPins() {
-    const coords = state.plans
-      .filter(p => typeof p.lat === 'number' && typeof p.lng === 'number')
-      .map(p => [p.lat, p.lng]);
-    if (searchedPlace) coords.push([searchedPlace.lat, searchedPlace.lng]);
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    });
 
-    if (coords.length === 0) {
-      map.setView([42.85, -1.5], 8);
-      return;
+    topoLayer.addTo(map);
+    L.control.layers({ 'Topográfico': topoLayer, 'Estándar': osmLayer }).addTo(map);
+
+    let markersLayer = L.layerGroup().addTo(map);
+    let itineraryPolyline = null;
+
+    map.on('click', function(e) {
+      openPlanModal(null, e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6));
+    });
+
+    // --- UTILIDADES ---
+    function saveState() {
+      localStorage.setItem('mendigo_categories', JSON.stringify(categories));
+      localStorage.setItem('mendigo_plans', JSON.stringify(plans));
     }
-    if (coords.length === 1) {
-      map.setView(coords[0], 13);
-      return;
+
+    function detectPlatform(url) {
+      const u = url.toLowerCase();
+      if (u.includes('wikiloc') || u.includes('loc.wiki')) return '🟢 Wikiloc';
+      if (u.includes('instagram.com')) return '📸 Instagram';
+      if (u.includes('tiktok.com')) return '🎵 TikTok';
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return '▶️ YouTube';
+      return '🔗 Enlace';
     }
-    map.fitBounds(L.latLngBounds(coords), { padding: [45, 45] });
-  }
 
-  /* ---- PLACE / TOWN SEARCH ON MAP ---- */
-  async function fetchPlaceSuggestions(query) {
-    const box = document.getElementById('map-search-results');
-    const qLower = query.toLowerCase();
+    function getCategoryById(id) {
+      for (let i = 0; i < categories.length; i++) {
+        if (categories[i].id === id) return categories[i];
+      }
+      return categories[0] || { id: 'cima', name: 'Ruta', emoji: '⛰️', color: '#1b4332' };
+    }
 
-    const matchingSaved = state.plans.filter(p =>
-      (p.name && p.name.toLowerCase().includes(qLower)) ||
-      (p.location && p.location.toLowerCase().includes(qLower))
-    ).slice(0, 3);
+    function getFilteredPlans() {
+      if (selectedCategoryFilter === 'all') return plans;
+      return plans.filter(p => p.categoryId === selectedCategoryFilter);
+    }
 
-    let html = '';
-    if (matchingSaved.length > 0) {
-      html += `<div class="search-result-group">⛰️ Tus rutas guardadas</div>`;
-      matchingSaved.forEach(p => {
+    // --- NAVEGACIÓN Y MODALES ---
+    function switchView(viewName, btn) {
+      const views = document.querySelectorAll('.view');
+      for (let i = 0; i < views.length; i++) views[i].classList.remove('active');
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      const navs = document.querySelectorAll('.nav-item');
+      for (let i = 0; i < navs.length; i++) navs[i].classList.remove('active');
+      if (btn) btn.classList.add('active');
+
+      if (viewName === 'map') {
+        setTimeout(() => map.invalidateSize(), 100);
+      } else if (viewName === 'list') {
+        renderList();
+      } else if (viewName === 'roulette') {
+        resetWheel();
+      } else if (viewName === 'itinerary') {
+        renderItinerary();
+      }
+    }
+
+    function openModal(id) {
+      if (id === 'modal-apikey') {
+        document.getElementById('gemini-key-input').value = localStorage.getItem('mendigo_gemini_key') || '';
+      }
+      if (id === 'modal-categories') {
+        renderCategoriesManager();
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('gemini-key-input').value.trim();
+      localStorage.setItem('mendigo_gemini_key', key);
+      closeModal('modal-apikey');
+      alert('API Key guardada en este dispositivo.');
+    }
+
+    // --- CATEGORÍAS ---
+    function renderCategoryFilters() {
+      const bar = document.getElementById('category-filter-bar');
+      let html = `<button class="chip ${selectedCategoryFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">Todas (${plans.length})</button>`;
+      for (let i = 0; i < categories.length; i++) {
+        const c = categories[i];
+        const count = plans.filter(p => p.categoryId === c.id).length;
+        html += `<button class="chip ${selectedCategoryFilter === c.id ? 'active' : ''}" onclick="setFilter('${c.id}')">${c.emoji} ${c.name} (${count})</button>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function setFilter(catId) {
+      selectedCategoryFilter = catId;
+      renderAll();
+    }
+
+    function renderCategoriesManager() {
+      const list = document.getElementById('categories-list');
+      let html = '';
+      for (let i = 0; i < categories.length; i++) {
+        const c = categories[i];
         html += `
-          <div class="search-result-item" onclick="selectSavedRouteFromSearch('${p.id}')">
-            <span>⛰️</span>
-            <div>
-              <div style="font-weight:700;">${escapeHtml(p.name)}</div>
-              <div class="search-result-sub">${escapeHtml(p.location || '')}</div>
-            </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;">
+            <span><span class="badge" style="background:${c.color}">${c.emoji} ${c.name}</span></span>
+            ${categories.length > 1 ? `<button class="btn-sm danger" onclick="deleteCategory('${c.id}')">Borrar</button>` : ''}
           </div>
         `;
-      });
-    }
-
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=es&q=${encodeURIComponent(query)}`;
-      const res = await fetch(url);
-      const places = await res.json();
-
-      if (Array.isArray(places) && places.length > 0) {
-        html += `<div class="search-result-group">📍 Pueblos y lugares en el mapa</div>`;
-        places.forEach((pl) => {
-          const shortName = pl.display_name.split(',')[0];
-          const encoded = encodeURIComponent(JSON.stringify({
-            name: shortName,
-            fullName: pl.display_name,
-            lat: parseFloat(pl.lat),
-            lng: parseFloat(pl.lon)
-          })).replace(/'/g, '%27');
-          html += `
-            <div class="search-result-item" onclick="selectSearchedPlace('${encoded}')">
-              <span>📍</span>
-              <div>
-                <div style="font-weight:700;">${escapeHtml(shortName)}</div>
-                <div class="search-result-sub">${escapeHtml(pl.display_name)}</div>
-              </div>
-            </div>
-          `;
-        });
-      } else if (matchingSaved.length === 0) {
-        html += `<div class="search-result-item" style="color:var(--muted);">No se encontraron lugares para "${escapeHtml(query)}"</div>`;
       }
-    } catch (e) {
-      if (matchingSaved.length === 0) {
-        html += `<div class="search-result-item" style="color:var(--muted);">Sin conexión para buscar lugares externos</div>`;
-      }
+      list.innerHTML = html;
     }
 
-    box.innerHTML = html;
-    box.style.display = html ? 'block' : 'none';
-  }
-
-  async function triggerPlaceSearch() {
-    const q = document.getElementById('map-place-input').value.trim();
-    if (!q) return;
-    await fetchPlaceSuggestions(q);
-  }
-
-  function selectSavedRouteFromSearch(planId) {
-    document.getElementById('map-search-results').style.display = 'none';
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    map.flyTo([plan.lat, plan.lng], 13);
-  }
-
-  function selectSearchedPlace(encodedJson) {
-    const place = JSON.parse(decodeURIComponent(encodedJson));
-    searchedPlace = place;
-    document.getElementById('map-search-results').style.display = 'none';
-    document.getElementById('map-place-input').value = place.name;
-    document.getElementById('map-clear-search').style.display = 'flex';
-    document.getElementById('map-empty-banner').style.display = 'none';
-
-    drawSearchedPlaceOnMap();
-    renderNearbyDrawer();
-  }
-
-  function drawSearchedPlaceOnMap() {
-    if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
-    if (searchCircle) { map.removeLayer(searchCircle); searchCircle = null; }
-    if (!searchedPlace) return;
-
-    const icon = L.divIcon({
-      html: `<div class="search-target-pin">📍</div>`,
-      className: '',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    });
-
-    searchMarker = L.marker([searchedPlace.lat, searchedPlace.lng], { icon })
-      .bindPopup(`<b>📍 ${escapeHtml(searchedPlace.name)}</b><br><small>${escapeHtml(searchedPlace.fullName)}</small>`)
-      .addTo(map);
-
-    if (searchRadiusKm < 9000) {
-      searchCircle = L.circle([searchedPlace.lat, searchedPlace.lng], {
-        radius: searchRadiusKm * 1000,
-        color: '#2563eb',
-        fillColor: '#3b82f6',
-        fillOpacity: 0.08,
-        weight: 2,
-        dashArray: '6, 6'
-      }).addTo(map);
-      map.fitBounds(searchCircle.getBounds(), { padding: [30, 30] });
-    } else {
-      map.flyTo([searchedPlace.lat, searchedPlace.lng], 10);
-    }
-  }
-
-  function setSearchRadius(km) {
-    searchRadiusKm = km;
-    document.querySelectorAll('.nearby-sheet .radius-pill[data-rad]').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.rad) === km);
-    });
-    drawSearchedPlaceOnMap();
-    renderNearbyDrawer();
-  }
-
-  function renderNearbyDrawer() {
-    const sheet = document.getElementById('nearby-sheet');
-    if (!searchedPlace) {
-      sheet.classList.remove('open');
-      return;
-    }
-    sheet.classList.add('open');
-    document.getElementById('nearby-place-title').textContent = `📍 Cerca de ${searchedPlace.name}`;
-
-    const withDist = state.plans
-      .filter(p => typeof p.lat === 'number' && typeof p.lng === 'number')
-      .map(p => ({
-        plan: p,
-        dist: haversineKm(searchedPlace.lat, searchedPlace.lng, p.lat, p.lng)
-      }))
-      .sort((a, b) => a.dist - b.dist);
-
-    const filtered = withDist.filter(item => item.dist <= searchRadiusKm);
-    document.getElementById('nearby-place-sub').textContent =
-      searchRadiusKm < 9000
-        ? `${filtered.length} ruta(s) a menos de ${searchRadiusKm} km`
-        : `${filtered.length} ruta(s) ordenadas por distancia`;
-
-    const list = document.getElementById('nearby-list');
-    if (filtered.length === 0) {
-      list.innerHTML = `
-        <div style="text-align:center; padding:12px; font-size:12.5px; color:var(--muted);">
-          No tienes rutas guardadas a menos de ${searchRadiusKm} km de ${escapeHtml(searchedPlace.name)}.
-          ${withDist.length > 0 ? `<br><button class="radius-pill" style="margin-top:6px;" onclick="setSearchRadius(9999)">Ver la más cercana (${escapeHtml(withDist[0].plan.name)} · ${withDist[0].dist.toFixed(1)} km)</button>` : ''}
-        </div>
-      `;
-      return;
+    function addCategory() {
+      const emoji = document.getElementById('cat-emoji').value.trim() || '⛰️';
+      const name = document.getElementById('cat-name').value.trim();
+      const color = document.getElementById('cat-color').value;
+      if (!name) return;
+      categories.push({ id: 'cat_' + Date.now(), name, emoji, color });
+      document.getElementById('cat-name').value = '';
+      saveState();
+      renderCategoriesManager();
+      renderAll();
     }
 
-    list.innerHTML = filtered.map(({ plan, dist }) => {
-      const st = getPlanStatus(plan);
-      const dot = st === 'done' ? '🟢' : st === 'partial' ? '🟡' : '🔴';
-      return `
-        <div class="nearby-item">
-          <div class="nearby-item-left" onclick="focusPairOnMap('${plan.id}')">
-            <div class="nearby-item-name">${dot} ${escapeHtml(plan.name)}</div>
-            <div class="nearby-item-meta">${escapeHtml(plan.location || '')}</div>
-          </div>
-          <span class="dist-badge">${dist.toFixed(1)} km</span>
-          <button class="radius-pill" onclick="openPlanInSites('${plan.id}')">Ficha</button>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function focusPairOnMap(planId) {
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    if (searchedPlace) {
-      const bounds = L.latLngBounds([
-        [searchedPlace.lat, searchedPlace.lng],
-        [plan.lat, plan.lng]
-      ]);
-      map.fitBounds(bounds, { padding: [60, 60] });
-    } else {
-      map.flyTo([plan.lat, plan.lng], 13);
-    }
-  }
-
-  function clearMapPlaceSearch() {
-    searchedPlace = null;
-    document.getElementById('map-place-input').value = '';
-    document.getElementById('map-clear-search').style.display = 'none';
-    document.getElementById('map-search-results').style.display = 'none';
-    document.getElementById('nearby-sheet').classList.remove('open');
-    if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
-    if (searchCircle) { map.removeLayer(searchCircle); searchCircle = null; }
-    updateHeaderStats();
-  }
-
-  function addRouteAtSearchedPlace() {
-    if (!searchedPlace) return;
-    openPlanModal(null, searchedPlace.lat, searchedPlace.lng, searchedPlace.name);
-  }
-
-  function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-  }
-
-  /* ---------------- MIS SITIOS LIST ---------------- */
-  function setStatusFilter(st) {
-    statusFilter = st;
-    document.querySelectorAll('#status-chips .chip').forEach(c => {
-      c.classList.toggle('active', c.dataset.status === st);
-    });
-    renderSites();
-  }
-
-  function setSubgroupFilter(sub) {
-    subgroupFilter = sub;
-    renderSites();
-  }
-
-  function renderSubgroupChips() {
-    const subs = new Set();
-    state.plans.forEach(p => { if (p.subgroup && p.subgroup.trim()) subs.add(p.subgroup.trim()); });
-    const row = document.getElementById('sub-chips');
-    if (subs.size === 0) {
-      row.innerHTML = '';
-      return;
-    }
-    let html = `<button class="chip ${subgroupFilter === 'all' ? 'active' : ''}" onclick="setSubgroupFilter('all')">Todas las zonas</button>`;
-    subs.forEach(s => {
-      html += `<button class="chip ${subgroupFilter === s ? 'active' : ''}" onclick="setSubgroupFilter('${escapeHtml(s)}')">🏔️ ${escapeHtml(s)}</button>`;
-    });
-    row.innerHTML = html;
-  }
-
-  function detectPlatformLabel(platform, url) {
-    const p = (platform || '').toLowerCase();
-    const u = (url || '').toLowerCase();
-    if (p === 'wikiloc' || u.includes('wikiloc') || u.includes('loc.wiki')) return '🥾 Wikiloc';
-    if (p === 'tiktok' || u.includes('tiktok')) return '🎵 TikTok';
-    if (p === 'instagram' || u.includes('instagram')) return '📸 Instagram';
-    if (p === 'youtube' || u.includes('youtu')) return '▶️ YouTube';
-    if (p === 'maps' || u.includes('maps.app') || u.includes('google.com/maps')) return '📍 Maps';
-    return '🔗 Web';
-  }
-
-  function renderSites() {
-    renderSubgroupChips();
-    const q = (document.getElementById('sites-search').value || '').toLowerCase().trim();
-    const list = document.getElementById('sites-list');
-
-    if (state.plans.length === 0) {
-      list.innerHTML = `
-        <div class="empty-state">
-          <h3>Aún no hay rutas cargadas</h3>
-          <p>Usa el apartado de abajo <b>Importar / Restaurar desde JSON</b> para cargar tu archivo <code>mendigo-backup.json</code> o pulsa <b>+ Añadir</b>.</p>
-          <button class="btn-primary" style="margin:0 auto;" onclick="document.getElementById('import-details').open=true; document.getElementById('json-file-input').click();">📥 Seleccionar archivo .json</button>
-        </div>
-      `;
-      return;
+    function deleteCategory(id) {
+      categories = categories.filter(c => c.id !== id);
+      if (selectedCategoryFilter === id) selectedCategoryFilter = 'all';
+      saveState();
+      renderCategoriesManager();
+      renderAll();
     }
 
-    const filtered = state.plans.filter(p => {
-      const st = getPlanStatus(p);
-      if (statusFilter !== 'all' && st !== statusFilter) return false;
-      if (subgroupFilter !== 'all' && (p.subgroup || '').trim() !== subgroupFilter) return false;
-      if (q) {
-        const hay = `${p.name} ${p.location || ''} ${p.description || ''} ${p.subgroup || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    // --- FORMULARIO RUTA Y ENLACES ---
+    function openPlanModal(planId = null, lat = '', lon = '') {
+      const catSelect = document.getElementById('plan-category');
+      catSelect.innerHTML = categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
 
-    if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state"><h3>Sin resultados</h3><p>No hay rutas que coincidan con ese filtro.</p></div>`;
-      return;
-    }
+      document.getElementById('ai-link-input').value = '';
+      document.getElementById('ai-status').textContent = '';
+      document.getElementById('location-suggestions').style.display = 'none';
+      const linksContainer = document.getElementById('links-container');
+      linksContainer.innerHTML = '';
 
-    list.innerHTML = filtered.map(plan => {
-      const st = getPlanStatus(plan);
-      const cat = state.categories.find(c => c.id === plan.categoryId) || DEFAULT_CATEGORIES[0];
-      const links = Array.isArray(plan.links) ? plan.links : [];
-      const doneCount = links.filter(l => l.done).length;
-      const statusText = links.length > 0
-        ? `${doneCount}/${links.length} ${links.length === 1 ? 'ruta hecha' : 'rutas hechas'}${st === 'done' ? ' ✓' : ''}`
-        : (st === 'done' ? 'Hecho ✓' : 'Pendiente');
-
-      const linksHtml = links.map((lnk, idx) => {
-        const title = lnk.label && lnk.label.trim() ? lnk.label.trim() : `Ruta ${idx + 1}`;
-        const badge = detectPlatformLabel(lnk.platform, lnk.url);
-        return `
-          <div class="link-row ${lnk.done ? 'done' : ''}">
-            <button class="link-check" onclick="toggleLinkDone('${plan.id}', ${idx})" title="Marcar hecha">✓</button>
-            <a class="link-main" href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener">
-              <span>${escapeHtml(title)}</span>
-            </a>
-            <span class="plat-badge">${badge}</span>
-          </div>
-        `;
-      }).join('');
-
-      const comments = Array.isArray(plan.comments) ? plan.comments : [];
-      const commentsHtml = comments.map((c, cIdx) => {
-        const txt = typeof c === 'string' ? c : (c.text || '');
-        return `
-          <div class="comment-item">
-            <span>${escapeHtml(txt)}</span>
-            <button onclick="deleteComment('${plan.id}', ${cIdx})" style="border:none;background:none;color:#94a3b8;cursor:pointer;">✕</button>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="card status-${st}" id="card-${plan.id}">
-          <div class="card-top">
-            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-              <span class="cat-pill">${cat.emoji} ${escapeHtml(cat.name)}</span>
-              ${plan.subgroup ? `<span class="sub-pill">🏔️ ${escapeHtml(plan.subgroup)}</span>` : ''}
-              ${plan.altitude ? `<span class="alt-pill">📏 ${plan.altitude} m</span>` : ''}
-            </div>
-            <span class="status-pill ${st}">${statusText}</span>
-          </div>
-
-          <div class="site-title">${escapeHtml(plan.name)}</div>
-          ${plan.location ? `<div class="site-loc">📍 ${escapeHtml(plan.location)}</div>` : ''}
-          ${plan.description ? `<div class="site-desc">${escapeHtml(plan.description)}</div>` : ''}
-
-          ${plan.gpx ? `
-            <div class="gpx-strip">
-              <span>〰️ Track GPX: ${plan.gpx.distanceKm || '?'} km · +${plan.gpx.elevationGain || 0} m</span>
-              <button class="radius-pill" onclick="viewPlanOnMap('${plan.id}')">Ver trazado</button>
-            </div>
-          ` : ''}
-
-          <div class="links-list">${linksHtml}</div>
-          <button class="add-variant-btn" onclick="openVariantModal('${plan.id}')">+ Añadir ruta / variante</button>
-
-          <div class="comments-box">
-            <div class="comments-label">💬 COMENTARIOS (${comments.length})</div>
-            ${commentsHtml}
-            <div class="comment-form">
-              <input type="text" id="comm-in-${plan.id}" placeholder="Añadir comentario..." onkeydown="if(event.key==='Enter') addComment('${plan.id}')" />
-              <button onclick="addComment('${plan.id}')">+</button>
-            </div>
-          </div>
-
-          <div class="card-actions">
-            <button class="act-btn" onclick="viewPlanOnMap('${plan.id}')">🗺️ Mapa</button>
-            <button class="act-btn" onclick="openPlanModal('${plan.id}')">✏️ Editar</button>
-            <button class="act-btn del" onclick="deletePlan('${plan.id}')">🗑️ Borrar</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function toggleLinkDone(planId, linkIdx) {
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan || !plan.links || !plan.links[linkIdx]) return;
-    plan.links[linkIdx].done = !plan.links[linkIdx].done;
-    plan.done = plan.links.length > 0 && plan.links.every(l => l.done);
-    saveState();
-    renderSites();
-    renderMapMarkers();
-  }
-
-  function addComment(planId) {
-    const input = document.getElementById(`comm-in-${planId}`);
-    const txt = (input.value || '').trim();
-    if (!txt) return;
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    if (!Array.isArray(plan.comments)) plan.comments = [];
-    plan.comments.push(txt);
-    input.value = '';
-    saveState();
-    renderSites();
-  }
-
-  function deleteComment(planId, idx) {
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan || !Array.isArray(plan.comments)) return;
-    plan.comments.splice(idx, 1);
-    saveState();
-    renderSites();
-  }
-
-  function viewPlanOnMap(planId) {
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    switchTab('map');
-    setTimeout(() => {
-      map.flyTo([plan.lat, plan.lng], 13);
-    }, 100);
-  }
-
-  function openPlanInSites(planId) {
-    switchTab('sites');
-    setTimeout(() => {
-      const el = document.getElementById(`card-${planId}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 80);
-  }
-
-  function deletePlan(planId) {
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    if (!confirm(`¿Borrar "${plan.name}"?`)) return;
-    state.plans = state.plans.filter(p => p.id !== planId);
-    saveState();
-    renderSites();
-    renderMapMarkers();
-    showToast('Sitio eliminado');
-  }
-
-  /* ---------------- ADD / EDIT MODAL ---------------- */
-  function openPlanModal(planId = null, preLat = null, preLng = null, preLoc = '') {
-    const modal = document.getElementById('plan-modal');
-    const catSelect = document.getElementById('f-category');
-    catSelect.innerHTML = state.categories.map(c =>
-      `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.name)}</option>`
-    ).join('');
-
-    const linksCont = document.getElementById('f-links-container');
-    linksCont.innerHTML = '';
-    document.getElementById('f-gpx').value = '';
-
-    if (planId) {
-      const p = state.plans.find(x => x.id === planId);
-      if (!p) return;
-      document.getElementById('plan-modal-title').textContent = '✏️ Editar Sitio';
-      document.getElementById('edit-plan-id').value = p.id;
-      document.getElementById('f-name').value = p.name || '';
-      document.getElementById('f-location').value = p.location || '';
-      document.getElementById('f-lat').value = p.lat ?? '';
-      document.getElementById('f-lng').value = p.lng ?? '';
-      document.getElementById('f-category').value = p.categoryId || state.categories[0].id;
-      document.getElementById('f-subgroup').value = p.subgroup || '';
-      document.getElementById('f-altitude').value = p.altitude || '';
-      document.getElementById('f-desc').value = p.description || '';
-      (p.links || []).forEach(l => addFormLinkRow(l.url, l.label, l.done));
-    } else {
-      document.getElementById('plan-modal-title').textContent = '➕ Nuevo Monte / Ruta';
-      document.getElementById('edit-plan-id').value = '';
-      document.getElementById('f-name').value = '';
-      document.getElementById('f-location').value = preLoc || '';
-      document.getElementById('f-lat').value = preLat !== null ? preLat.toFixed(5) : '';
-      document.getElementById('f-lng').value = preLng !== null ? preLng.toFixed(5) : '';
-      document.getElementById('f-subgroup').value = '';
-      document.getElementById('f-altitude').value = '';
-      document.getElementById('f-desc').value = '';
-      addFormLinkRow();
-    }
-
-    modal.classList.add('open');
-  }
-
-  function closePlanModal() {
-    document.getElementById('plan-modal').classList.remove('open');
-  }
-
-  function addFormLinkRow(url = '', label = '', done = false) {
-    const cont = document.getElementById('f-links-container');
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex; gap:5px; align-items:center;';
-    row.innerHTML = `
-      <input type="url" class="fl-url" placeholder="https://..." value="${escapeHtml(url)}" style="flex:2; padding:7px; border-radius:8px; border:1px solid var(--border); font-size:13px;" />
-      <input type="text" class="fl-label" placeholder="Etiqueta" value="${escapeHtml(label)}" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--border); font-size:13px;" />
-      <input type="hidden" class="fl-done" value="${done ? '1' : '0'}" />
-      <button type="button" onclick="this.parentElement.remove()" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:7px 9px;cursor:pointer;">✕</button>
-    `;
-    cont.appendChild(row);
-  }
-
-  async function geocodeFormLocation() {
-    const q = document.getElementById('f-location').value.trim();
-    if (!q) { showToast('Escribe un pueblo o monte primero'); return; }
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(q)}`);
-      const data = await res.json();
-      if (data && data[0]) {
-        document.getElementById('f-lat').value = parseFloat(data[0].lat).toFixed(5);
-        document.getElementById('f-lng').value = parseFloat(data[0].lon).toFixed(5);
-        showToast('📍 Coordenadas encontradas');
-      } else {
-        showToast('No se encontró esa ubicación');
-      }
-    } catch (e) {
-      showToast('Error al buscar coordenadas');
-    }
-  }
-
-  function inferPlatform(url) {
-    const u = url.toLowerCase();
-    if (u.includes('wikiloc') || u.includes('loc.wiki')) return 'wikiloc';
-    if (u.includes('tiktok')) return 'tiktok';
-    if (u.includes('instagram')) return 'instagram';
-    if (u.includes('youtu')) return 'youtube';
-    if (u.includes('maps.app') || u.includes('google.com/maps')) return 'maps';
-    return 'web';
-  }
-
-  function parseGpxText(xmlText, fileName) {
-    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-    const pts = Array.from(doc.querySelectorAll('trkpt, rtept'));
-    if (pts.length === 0) return null;
-
-    const raw = pts.map(pt => ({
-      lat: parseFloat(pt.getAttribute('lat')),
-      lng: parseFloat(pt.getAttribute('lon')),
-      ele: pt.querySelector('ele') ? parseFloat(pt.querySelector('ele').textContent) : null
-    })).filter(p => !isNaN(p.lat) && !isNaN(p.lng));
-
-    let dist = 0, gain = 0;
-    for (let i = 1; i < raw.length; i++) {
-      dist += haversineKm(raw[i-1].lat, raw[i-1].lng, raw[i].lat, raw[i].lng);
-      if (raw[i].ele !== null && raw[i-1].ele !== null && raw[i].ele > raw[i-1].ele) {
-        gain += (raw[i].ele - raw[i-1].ele);
-      }
-    }
-
-    const step = Math.max(1, Math.floor(raw.length / 350));
-    const simplified = raw.filter((_, idx) => idx % step === 0).map(p => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5))]);
-
-    return {
-      name: fileName,
-      points: simplified,
-      distanceKm: Number(dist.toFixed(1)),
-      elevationGain: Math.round(gain)
-    };
-  }
-
-  async function savePlanFromModal() {
-    const id = document.getElementById('edit-plan-id').value;
-    const name = document.getElementById('f-name').value.trim();
-    const lat = parseFloat(document.getElementById('f-lat').value);
-    const lng = parseFloat(document.getElementById('f-lng').value);
-
-    if (!name) { showToast('El nombre es obligatorio'); return; }
-    if (isNaN(lat) || isNaN(lng)) { showToast('Introduce coordenadas válidas'); return; }
-
-    const links = [];
-    document.querySelectorAll('#f-links-container > div').forEach(row => {
-      const url = row.querySelector('.fl-url').value.trim();
-      const label = row.querySelector('.fl-label').value.trim();
-      const done = row.querySelector('.fl-done').value === '1';
-      if (url) {
-        links.push({ url, platform: inferPlatform(url), label, done });
-      }
-    });
-
-    let gpxData = null;
-    const gpxInput = document.getElementById('f-gpx');
-    if (gpxInput.files && gpxInput.files[0]) {
-      const text = await gpxInput.files[0].text();
-      gpxData = parseGpxText(text, gpxInput.files[0].name);
-    }
-
-    const altVal = document.getElementById('f-altitude').value;
-    const payload = {
-      name,
-      categoryId: document.getElementById('f-category').value,
-      subgroup: document.getElementById('f-subgroup').value.trim(),
-      altitude: altVal ? Number(altVal) : null,
-      description: document.getElementById('f-desc').value.trim(),
-      location: document.getElementById('f-location').value.trim(),
-      lat,
-      lng,
-      links,
-      done: links.length > 0 && links.every(l => l.done)
-    };
-
-    if (id) {
-      const idx = state.plans.findIndex(p => p.id === id);
-      if (idx !== -1) {
-        state.plans[idx] = {
-          ...state.plans[idx],
-          ...payload,
-          gpx: gpxData || state.plans[idx].gpx || null
-        };
-      }
-    } else {
-      state.plans.unshift({
-        id: 'mp-' + Date.now(),
-        ...payload,
-        gpx: gpxData,
-        comments: []
-      });
-    }
-
-    saveState();
-    closePlanModal();
-    renderMapMarkers();
-    renderSites();
-    if (searchedPlace) renderNearbyDrawer();
-    showToast('✅ Sitio guardado');
-  }
-
-  /* Quick Add Variant */
-  function openVariantModal(planId) {
-    document.getElementById('var-plan-id').value = planId;
-    document.getElementById('var-url').value = '';
-    document.getElementById('var-label').value = '';
-    document.getElementById('variant-modal').classList.add('open');
-  }
-  function closeVariantModal() {
-    document.getElementById('variant-modal').classList.remove('open');
-  }
-  function saveQuickVariant() {
-    const planId = document.getElementById('var-plan-id').value;
-    const url = document.getElementById('var-url').value.trim();
-    const label = document.getElementById('var-label').value.trim();
-    if (!url) { showToast('Pega un enlace'); return; }
-    const plan = state.plans.find(p => p.id === planId);
-    if (!plan) return;
-    if (!Array.isArray(plan.links)) plan.links = [];
-    plan.links.push({ url, platform: inferPlatform(url), label, done: false });
-    plan.done = false;
-    saveState();
-    closeVariantModal();
-    renderSites();
-    renderMapMarkers();
-    showToast('🔗 Variante añadida');
-  }
-
-  /* ---------------- JSON BACKUP & RESTORE (v10 & v11 COMPATIBLE) ---------------- */
-  function buildExportPayload() {
-    return JSON.stringify({
-      app: 'MendiGo',
-      version: 11,
-      exportedAt: new Date().toISOString(),
-      settings: state.settings,
-      categories: state.categories,
-      plans: state.plans
-    }, null, 2);
-  }
-
-  function copyJsonBackup() {
-    const jsonStr = buildExportPayload();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(jsonStr)
-        .then(() => showToast('📋 JSON copiado al portapapeles'))
-        .catch(() => fallbackCopy(jsonStr));
-    } else {
-      fallbackCopy(jsonStr);
-    }
-  }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('📋 JSON copiado');
-  }
-
-  function downloadJsonBackup() {
-    const jsonStr = buildExportPayload();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateStr = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `mendigo-backup-${dateStr}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('⬇️ Copia descargada');
-  }
-
-  function triggerJsonFileInput() {
-    switchTab('sites');
-    document.getElementById('import-details').open = true;
-    setTimeout(() => document.getElementById('json-file-input').click(), 80);
-  }
-
-  function handleJsonFileUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      document.getElementById('json-paste-input').value = e.target.result;
-      applyImportedJson(e.target.result, 'replace');
-    };
-    reader.readAsText(file);
-  }
-
-  function importFromTextarea(mode) {
-    const raw = document.getElementById('json-paste-input').value.trim();
-    if (!raw) { showToast('Pega un JSON o sube el archivo primero'); return; }
-    applyImportedJson(raw, mode);
-  }
-
-  function applyImportedJson(rawText, mode = 'replace') {
-    try {
-      const data = JSON.parse(rawText);
-      const incomingPlans = Array.isArray(data.plans) ? data.plans : (Array.isArray(data.routes) ? data.routes : null);
-      if (!incomingPlans) {
-        showToast('❌ Formato JSON no reconocido');
-        return;
-      }
-
-      const normalizedPlans = incomingPlans.map(p => ({
-        id: p.id || ('mp-' + Math.random().toString(36).slice(2, 10)),
-        name: p.name || 'Sin nombre',
-        categoryId: p.categoryId || 'montana',
-        subgroup: p.subgroup || '',
-        altitude: p.altitude ?? null,
-        description: p.description || '',
-        location: p.location || '',
-        lat: Number(p.lat),
-        lng: Number(p.lng),
-        links: Array.isArray(p.links) ? p.links.map(l => ({
-          url: l.url || '',
-          platform: l.platform || inferPlatform(l.url || ''),
-          label: l.label || '',
-          done: Boolean(l.done)
-        })) : [],
-        comments: Array.isArray(p.comments) ? p.comments : [],
-        gpx: p.gpx || null,
-        done: Boolean(p.done)
-      }));
-
-      if (mode === 'replace') {
-        state.plans = normalizedPlans;
-        if (Array.isArray(data.categories) && data.categories.length > 0) {
-          state.categories = data.categories;
-        }
-        if (data.settings) {
-          state.settings = { ...state.settings, ...data.settings };
+      if (planId) {
+        const plan = plans.find(p => p.id === planId);
+        if (!plan) return;
+        document.getElementById('modal-plan-title').textContent = 'Editar Ruta';
+        document.getElementById('plan-id').value = plan.id;
+        document.getElementById('plan-name').value = plan.name;
+        document.getElementById('plan-category').value = plan.categoryId;
+        document.getElementById('plan-location-search').value = plan.locationName || '';
+        document.getElementById('plan-lat').value = plan.lat;
+        document.getElementById('plan-lon').value = plan.lon;
+        document.getElementById('plan-notes').value = plan.notes || '';
+        if (plan.links && plan.links.length > 0) {
+          for (let i = 0; i < plan.links.length; i++) addLinkField(plan.links[i]);
+        } else {
+          addLinkField();
         }
       } else {
-        const existingIds = new Set(state.plans.map(x => x.id));
-        normalizedPlans.forEach(np => {
-          if (!existingIds.has(np.id)) state.plans.push(np);
-        });
+        document.getElementById('modal-plan-title').textContent = 'Nueva Ruta';
+        document.getElementById('plan-id').value = '';
+        document.getElementById('plan-name').value = '';
+        document.getElementById('plan-location-search').value = '';
+        document.getElementById('plan-lat').value = lat;
+        document.getElementById('plan-lon').value = lon;
+        document.getElementById('plan-notes').value = '';
+        addLinkField();
+      }
+
+      openModal('modal-plan');
+    }
+
+    function addLinkField(value = '') {
+      const container = document.getElementById('links-container');
+      const div = document.createElement('div');
+      div.className = 'row-gap';
+      div.style.marginBottom = '6px';
+      div.innerHTML = `
+        <input type="url" class="form-control plan-link-input" placeholder="https://..." value="${value}">
+        <button type="button" class="btn-sm danger" onclick="this.parentElement.remove()">X</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function savePlan(e) {
+      e.preventDefault();
+      const id = document.getElementById('plan-id').value;
+      const name = document.getElementById('plan-name').value.trim();
+      const categoryId = document.getElementById('plan-category').value;
+      const locationName = document.getElementById('plan-location-search').value.trim();
+      const lat = parseFloat(document.getElementById('plan-lat').value);
+      const lon = parseFloat(document.getElementById('plan-lon').value);
+      const notes = document.getElementById('plan-notes').value.trim();
+
+      const linkInputs = document.querySelectorAll('.plan-link-input');
+      const links = [];
+      for (let i = 0; i < linkInputs.length; i++) {
+        const val = linkInputs[i].value.trim();
+        if (val) links.push(val);
+      }
+
+      const planObj = {
+        id: id || 'plan_' + Date.now(),
+        name,
+        categoryId,
+        locationName,
+        lat,
+        lon,
+        links,
+        notes
+      };
+
+      if (id) {
+        const idx = plans.findIndex(p => p.id === id);
+        if (idx !== -1) plans[idx] = planObj;
+      } else {
+        plans.push(planObj);
       }
 
       saveState();
-      renderSites();
-      renderMapMarkers();
-      if (searchedPlace) renderNearbyDrawer();
-      showToast(`✅ ${normalizedPlans.length} montes importados`);
-    } catch (err) {
-      console.error(err);
-      showToast('❌ Error al leer el JSON');
-    }
-  }
-
-  /* ---------------- ROULETTE ---------------- */
-  function setRouletteFilter(f) {
-    rouletteFilter = f;
-    document.getElementById('r-filter-pending').classList.toggle('active', f === 'pending');
-    document.getElementById('r-filter-all').classList.toggle('active', f === 'all');
-    drawWheel();
-  }
-
-  function toggleEliminationMode() {
-    eliminationMode = !eliminationMode;
-    const btn = document.getElementById('r-mode-elim');
-    btn.classList.toggle('active', eliminationMode);
-    btn.textContent = `🔥 Modo eliminación: ${eliminationMode ? 'ON' : 'OFF'}`;
-  }
-
-  function resetEliminated() {
-    eliminatedIds.clear();
-    document.getElementById('winner-banner').style.display = 'none';
-    drawWheel();
-    showToast('Ruleta reiniciada');
-  }
-
-  function getRoulettePool() {
-    return state.plans.filter(p => {
-      if (eliminatedIds.has(p.id)) return false;
-      if (rouletteFilter === 'pending' && getPlanStatus(p) === 'done') return false;
-      return true;
-    });
-  }
-
-  function drawWheel() {
-    const canvas = document.getElementById('wheel-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const pool = getRoulettePool();
-    document.getElementById('roulette-pool-info').textContent = `Participan ${pool.length} montes en el sorteo`;
-
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const r = cx - 6;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (pool.length === 0) {
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#475569';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Sin rutas disponibles', cx, cy);
-      return;
+      closeModal('modal-plan');
+      renderAll();
+      map.setView([lat, lon], 13);
     }
 
-    const colors = ['#064e3b', '#047857', '#0d9488', '#0284c7', '#d97706', '#059669'];
-    const slice = (Math.PI * 2) / pool.length;
+    function deletePlan(id) {
+      if (!confirm('¿Eliminar esta ruta?')) return;
+      plans = plans.filter(p => p.id !== id);
+      selectedItineraryIds = selectedItineraryIds.filter(item => item !== id);
+      saveState();
+      renderAll();
+    }
 
-    pool.forEach((p, i) => {
-      const start = wheelAngle + i * slice;
-      const end = start + slice;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r, start, end);
-      ctx.closePath();
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // --- BUSCADOR NOMINATIM ---
+    function searchLocationDebounced() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(searchLocation, 450);
+    }
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(start + slice / 2);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11.5px sans-serif';
-      const label = p.name.length > 16 ? p.name.slice(0, 15) + '…' : p.name;
-      ctx.fillText(label, r - 12, 4);
-      ctx.restore();
-    });
-  }
-
-  function playTickSound() {
-    if (!state.settings.rouletteSound) return;
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 620;
-      gain.gain.value = 0.04;
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.03);
-    } catch (e) {}
-  }
-
-  function spinWheel() {
-    if (isSpinning) return;
-    const pool = getRoulettePool();
-    if (pool.length === 0) { showToast('No hay rutas en la ruleta'); return; }
-
-    isSpinning = true;
-    document.getElementById('winner-banner').style.display = 'none';
-    const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
-    const duration = 3200;
-    const startAngle = wheelAngle;
-    const startTime = performance.now();
-    let lastSliceIdx = -1;
-
-    function animate(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      const ease = 1 - Math.pow(1 - t, 3);
-      wheelAngle = startAngle + extraSpins * ease;
-      drawWheel();
-
-      const slice = (Math.PI * 2) / pool.length;
-      const norm = ((-wheelAngle - Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      const idx = Math.floor(norm / slice) % pool.length;
-      if (idx !== lastSliceIdx) {
-        lastSliceIdx = idx;
-        playTickSound();
+    async function searchLocation() {
+      const q = document.getElementById('plan-location-search').value.trim();
+      const box = document.getElementById('location-suggestions');
+      if (q.length < 3) {
+        box.style.display = 'none';
+        return;
       }
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data.length === 0) {
+          box.style.display = 'none';
+          return;
+        }
+        box.innerHTML = data.map(item => `
+          <div class="suggestion-item" onclick="selectSuggestion('${item.display_name.replace(/'/g, "")}', ${item.lat}, ${item.lon})">
+            📍 ${item.display_name}
+          </div>
+        `).join('');
+        box.style.display = 'block';
+      } catch (err) {
+        box.style.display = 'none';
+      }
+    }
 
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        isSpinning = false;
-        const chosen = pool[idx];
-        const banner = document.getElementById('winner-banner');
-        banner.style.display = 'block';
+    function selectSuggestion(name, lat, lon) {
+      document.getElementById('plan-location-search').value = name.split(',').slice(0, 2).join(',');
+      document.getElementById('plan-lat').value = parseFloat(lat).toFixed(6);
+      document.getElementById('plan-lon').value = parseFloat(lon).toFixed(6);
+      document.getElementById('location-suggestions').style.display = 'none';
+    }
 
-        if (eliminationMode && pool.length > 1) {
-          eliminatedIds.add(chosen.id);
-          banner.innerHTML = `
-            <div style="font-size:12px; opacity:0.85;">❌ Eliminado en esta ronda:</div>
-            <div style="font-size:18px; font-weight:800; margin:4px 0;">${escapeHtml(chosen.name)}</div>
-            <div style="font-size:12px;">Quedan ${pool.length - 1} candidatos. ¡Gira de nuevo!</div>
-          `;
-          setTimeout(drawWheel, 600);
-        } else {
-          banner.innerHTML = `
-            <div style="font-size:12px; opacity:0.85;">🏆 ¡Destino elegido!</div>
-            <div style="font-size:19px; font-weight:800; margin:4px 0;">${escapeHtml(chosen.name)}</div>
-            <div style="font-size:12px; margin-bottom:8px;">${escapeHtml(chosen.location || '')}</div>
-            <button onclick="openPlanInSites('${chosen.id}')" style="padding:7px 14px; border:none; border-radius:9px; background:#f59e0b; color:#1e1b18; font-weight:800; cursor:pointer;">Ver ruta y enlaces</button>
-          `;
+    // --- AUTOCOMPLETAR RUTA CON IA DESDE ENLACE ---
+    async function extraerContextoDeUrl(url) {
+      // 1. YouTube oEmbed
+      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+        if (res.ok) {
+          const data = await res.json();
+          return `Vídeo de YouTube: "${data.title}" (Autor: ${data.author_name})`;
         }
       }
-    }
-    requestAnimationFrame(animate);
-  }
 
-  /* ---------------- ITINERARY ---------------- */
-  function renderItinerary() {
-    const sel = document.getElementById('itin-select');
-    sel.innerHTML = state.plans.map(p =>
-      `<option value="${p.id}">${escapeHtml(p.name)}</option>`
-    ).join('');
-
-    const stopsBox = document.getElementById('itin-stops');
-    const validStops = itineraryIds.map(id => state.plans.find(p => p.id === id)).filter(Boolean);
-
-    if (validStops.length === 0) {
-      stopsBox.innerHTML = `<div style="font-size:13px; color:var(--muted); text-align:center; padding:12px;">Añade 2 o más montes para armar tu escapada.</div>`;
-      document.getElementById('itin-summary').textContent = '';
-      return;
-    }
-
-    let totalKm = 0;
-    stopsBox.innerHTML = validStops.map((p, idx) => {
-      let legText = 'Inicio';
-      if (idx > 0) {
-        const d = haversineKm(validStops[idx-1].lat, validStops[idx-1].lng, p.lat, p.lng);
-        totalKm += d;
-        legText = `+${d.toFixed(1)} km en línea recta`;
+      // 2. TikTok oEmbed
+      if (url.includes('tiktok.com')) {
+        const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`);
+        if (res.ok) {
+          const data = await res.json();
+          return `Vídeo de TikTok: "${data.title}"`;
+        }
       }
-      return `
-        <div class="itin-stop">
-          <div class="itin-num">${idx + 1}</div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:800; font-size:13.5px;">${escapeHtml(p.name)}</div>
-            <div style="font-size:11.5px; color:var(--muted);">${legText}</div>
+
+      // 3. Wikiloc URL larga con slug descriptivo
+      if (url.includes('wikiloc.com/')) {
+        const cleanUrl = url.split('?')[0];
+        const parts = cleanUrl.split('/');
+        const slug = parts[parts.length - 1].replace(/-\d+$/, '').replace(/-/g, ' ');
+        if (slug.length > 3) {
+          return `Ruta de Wikiloc titulada: "${slug}"`;
+        }
+      }
+
+      // 4. Otros enlaces (Instagram / loc.wiki)
+      return `Enlace web: ${url}`;
+    }
+
+    async function autocompletarConIA() {
+      const apiKey = localStorage.getItem('mendigo_gemini_key');
+      const statusEl = document.getElementById('ai-status');
+      const url = document.getElementById('ai-link-input').value.trim();
+
+      if (!apiKey) {
+        statusEl.textContent = '⚠️ Configura primero tu API Key de Gemini arriba en "⚙️ IA".';
+        return;
+      }
+
+      if (!url) {
+        statusEl.textContent = 'Pega un enlace primero.';
+        return;
+      }
+
+      statusEl.textContent = '⏳ Leyendo información del enlace...';
+
+      try {
+        const infoEnlace = await extraerContextoDeUrl(url);
+        const nombresCategorias = categories.map(c => c.name).join(', ');
+
+        const prompt = `Eres un asistente experto en montañismo y rutas en España y Europa.
+Analiza la siguiente información extraída de un enlace y devuelve ÚNICAMENTE un objeto JSON válido con estas claves:
+- "nombre": nombre corto y claro de la ruta o cima (ej. "Subida al Txindoki").
+- "ubicacion_mapa": nombre exacto del monte, punto de inicio o pueblo para buscar en OpenStreetMap (ej. "Txindoki, Gipuzkoa").
+- "categoria": elige exactamente una de estas opciones: [${nombresCategorias}].
+- "notas": breve descripción en 1 frase si se deduce del texto, o cadena vacía "".
+
+Información del enlace: ${infoEnlace}`;
+
+        statusEl.textContent = '🤖 Analizando ruta con Gemini...';
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error('Error en la API de Gemini');
+        }
+
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        if (parsed.nombre) {
+          document.getElementById('plan-name').value = parsed.nombre;
+        }
+        if (parsed.notas) {
+          document.getElementById('plan-notes').value = parsed.notas;
+        }
+        if (parsed.categoria) {
+          const matchedCat = categories.find(c => c.name.toLowerCase() === parsed.categoria.toLowerCase());
+          if (matchedCat) {
+            document.getElementById('plan-category').value = matchedCat.id;
+          }
+        }
+
+        // Añadir automáticamente el enlace analizado al formulario si no estaba ya
+        const existingInputs = document.querySelectorAll('.plan-link-input');
+        let alreadyAdded = false;
+        let emptyInput = null;
+        for (let i = 0; i < existingInputs.length; i++) {
+          if (existingInputs[i].value.trim() === url) alreadyAdded = true;
+          if (!existingInputs[i].value.trim() && !emptyInput) emptyInput = existingInputs[i];
+        }
+        if (!alreadyAdded) {
+          if (emptyInput) {
+            emptyInput.value = url;
+          } else {
+            addLinkField(url);
+          }
+        }
+
+        // Buscar coordenadas en Nominatim
+        if (parsed.ubicacion_mapa) {
+          document.getElementById('plan-location-search').value = parsed.ubicacion_mapa;
+          statusEl.textContent = `📍 Buscando coordenadas de "${parsed.ubicacion_mapa}"...`;
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(parsed.ubicacion_mapa)}`);
+          const geoData = await geoRes.json();
+          if (geoData.length > 0) {
+            document.getElementById('plan-lat').value = parseFloat(geoData[0].lat).toFixed(6);
+            document.getElementById('plan-lon').value = parseFloat(geoData[0].lon).toFixed(6);
+            statusEl.textContent = `✅ ¡Listo! ${parsed.nombre} (${parsed.ubicacion_mapa})`;
+          } else {
+            statusEl.textContent = `✅ Nombre detectado (${parsed.nombre}), ajusta el punto en el mapa.`;
+          }
+        } else {
+          statusEl.textContent = '✅ Datos rellenados. Selecciona el punto en el mapa.';
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '⚠️ No se pudo extraer automáticamente (Instagram/loc.wiki bloquean lectura directa sin proxy).';
+      }
+    }
+
+    // --- RENDER MAPA Y LISTA ---
+    function renderMapMarkers() {
+      markersLayer.clearLayers();
+      const filtered = getFilteredPlans();
+
+      for (let i = 0; i < filtered.length; i++) {
+        const p = filtered[i];
+        const cat = getCategoryById(p.categoryId);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-marker" style="background:${cat.color}; width:32px; height:32px;">${cat.emoji}</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        const linksHtml = (p.links || []).map(l =>
+          `<a href="${l}" target="_blank" rel="noopener" style="display:inline-block; margin:2px 4px 2px 0; font-size:12px;">${detectPlatform(l)}</a>`
+        ).join('');
+
+        const popupHtml = `
+          <div style="min-width:170px;">
+            <strong>${p.name}</strong><br>
+            <small style="color:#555;">${cat.emoji} ${cat.name} ${p.locationName ? '· ' + p.locationName : ''}</small>
+            ${p.notes ? `<p style="margin:6px 0; font-size:12px;">${p.notes}</p>` : ''}
+            <div style="margin-top:6px;">${linksHtml}</div>
+            <div style="margin-top:8px;">
+              <button onclick="openPlanModal('${p.id}')" style="padding:3px 8px; cursor:pointer;">Editar</button>
+            </div>
           </div>
-          <button onclick="removeFromItinerary(${idx})" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:6px 9px;cursor:pointer;">✕</button>
-        </div>
-      `;
-    }).join('');
+        `;
 
-    document.getElementById('itin-summary').textContent =
-      validStops.length > 1 ? `Distancia total entre paradas: ${totalKm.toFixed(1)} km` : '';
-  }
-
-  function addToItinerary() {
-    const id = document.getElementById('itin-select').value;
-    if (!id) return;
-    if (!itineraryIds.includes(id)) itineraryIds.push(id);
-    renderItinerary();
-  }
-
-  function removeFromItinerary(idx) {
-    itineraryIds.splice(idx, 1);
-    renderItinerary();
-  }
-
-  function optimizeItinerary() {
-    const stops = itineraryIds.map(id => state.plans.find(p => p.id === id)).filter(Boolean);
-    if (stops.length < 3) { showToast('Añade al menos 3 paradas'); return; }
-    const ordered = [stops[0]];
-    const remaining = stops.slice(1);
-    while (remaining.length > 0) {
-      const last = ordered[ordered.length - 1];
-      let bestIdx = 0, bestDist = Infinity;
-      remaining.forEach((cand, i) => {
-        const d = haversineKm(last.lat, last.lng, cand.lat, cand.lng);
-        if (d < bestDist) { bestDist = d; bestIdx = i; }
-      });
-      ordered.push(remaining.splice(bestIdx, 1)[0]);
+        L.marker([p.lat, p.lon], { icon }).bindPopup(popupHtml).addTo(markersLayer);
+      }
     }
-    itineraryIds = ordered.map(p => p.id);
-    renderItinerary();
-    showToast('⚡ Orden optimizado por cercanía');
-  }
 
-  function openItineraryInMaps() {
-    const stops = itineraryIds.map(id => state.plans.find(p => p.id === id)).filter(Boolean);
-    if (stops.length === 0) { showToast('Añade paradas primero'); return; }
-    const coords = stops.map(p => `${p.lat},${p.lng}`).join('/');
-    window.open(`https://www.google.com/maps/dir/${coords}`, '_blank');
-  }
+    function renderList() {
+      const container = document.getElementById('plans-list');
+      const query = document.getElementById('list-search').value.toLowerCase().trim();
+      const filtered = getFilteredPlans().filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        (p.locationName && p.locationName.toLowerCase().includes(query)) ||
+        (p.notes && p.notes.toLowerCase().includes(query))
+      );
 
-  /* ---------------- SETTINGS MODAL ---------------- */
-  function openSettingsModal() {
-    document.getElementById('s-tile').value = state.settings.defaultTile || 'topo';
-    document.getElementById('s-pinsize').value = state.settings.pinSize || 24;
-    document.getElementById('s-pinsize-val').textContent = state.settings.pinSize || 24;
-    document.getElementById('s-labels').value = String(Boolean(state.settings.showPinLabels));
-    document.getElementById('s-sound').value = String(state.settings.rouletteSound !== false);
-    document.getElementById('settings-modal').classList.add('open');
-  }
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">No hay rutas guardadas en esta vista.</p>`;
+        return;
+      }
 
-  function closeSettingsModal() {
-    document.getElementById('settings-modal').classList.remove('open');
-  }
+      container.innerHTML = filtered.map(p => {
+        const cat = getCategoryById(p.categoryId);
+        const linksHtml = (p.links || []).map(l =>
+          `<a class="link-pill" href="${l}" target="_blank" rel="noopener">${detectPlatform(l)}</a>`
+        ).join('');
 
-  function updateSettings() {
-    const tile = document.getElementById('s-tile').value;
-    const pinSize = Number(document.getElementById('s-pinsize').value);
-    const showPinLabels = document.getElementById('s-labels').value === 'true';
-    const rouletteSound = document.getElementById('s-sound').value === 'true';
-
-    document.getElementById('s-pinsize-val').textContent = pinSize;
-    state.settings = { ...state.settings, defaultTile: tile, pinSize, showPinLabels, rouletteSound };
-
-    if (tile !== currentTileKey && map) {
-      map.removeLayer(tileLayers[currentTileKey]);
-      currentTileKey = tile;
-      tileLayers[currentTileKey].addTo(map);
-      updateTileButtonLabel();
+        return `
+          <div class="plan-card">
+            <div class="plan-header">
+              <div class="plan-title">${p.name}</div>
+              <span class="badge" style="background:${cat.color}">${cat.emoji} ${cat.name}</span>
+            </div>
+            <div class="plan-loc">📍 ${p.locationName || `${p.lat}, ${p.lon}`}</div>
+            ${p.notes ? `<div class="plan-notes">${p.notes}</div>` : ''}
+            ${linksHtml ? `<div class="links-row">${linksHtml}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn-sm" onclick="focusOnMap(${p.lat}, ${p.lon})">🗺️ Ver en mapa</button>
+              <button class="btn-sm" onclick="openPlanModal('${p.id}')">✏️ Editar</button>
+              <button class="btn-sm danger" onclick="deletePlan('${p.id}')">🗑️ Borrar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
-    saveState();
-    renderMapMarkers();
-  }
 
-  function resetAllToZero() {
-    if (!confirm('¿Seguro que quieres borrar todas las rutas y dejar la app a 0?')) return;
-    state.plans = [];
-    saveState();
-    renderMapMarkers();
-    renderSites();
-    closeSettingsModal();
-    showToast('App reiniciada a 0 rutas');
-  }
+    function focusOnMap(lat, lon) {
+      const mapNavBtn = document.querySelectorAll('.nav-item')[0];
+      switchView('map', mapNavBtn);
+      map.setView([lat, lon], 14);
+    }
 
-  /* ---------------- INIT ---------------- */
-  window.addEventListener('DOMContentLoaded', () => {
-    updateHeaderStats();
-    initMap();
-    renderSites();
-  });
-</script>
+    // --- RULETA MODO ELIMINACIÓN ---
+    function resetWheel() {
+      wheelPool = [...getFilteredPlans()];
+      document.getElementById('wheel-result').textContent = wheelPool.length === 0 ? 'Añade rutas primero' : `${wheelPool.length} rutas en juego`;
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 6;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (wheelPool.length === 0) {
+        ctx.fillStyle = '#e5e7eb';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / wheelPool.length;
+      const palette = ['#1b4332', '#2d6a4f', '#40916c', '#d97706', '#2563eb', '#0891b2', '#7c3aed'];
+
+      for (let i = 0; i < wheelPool.length; i++) {
+        const start = wheelAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px sans-serif';
+        const label = wheelPool[i].name.length > 18 ? wheelPool[i].name.slice(0, 17) + '…' : wheelPool[i].name;
+        ctx.fillText(label, r - 14, 5);
+        ctx.restore();
+      }
+    }
+
+    function spinWheel() {
+      if (isSpinning || wheelPool.length === 0) return;
+      if (wheelPool.length === 1) {
+        document.getElementById('wheel-result').textContent = `🏆 ¡Plan elegido: ${wheelPool[0].name}!`;
+        return;
+      }
+
+      isSpinning = true;
+      const elimination = document.getElementById('elimination-mode').checked;
+      const extraSpins = (4 + Math.random() * 4) * Math.PI * 2;
+      const startAngle = wheelAngle;
+      const targetAngle = startAngle + extraSpins;
+      const duration = 2600;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * easeOut;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const sliceAngle = (Math.PI * 2) / wheelPool.length;
+          // El puntero está arriba (-Math.PI / 2)
+          const pointerAngle = (Math.PI * 1.5 - (wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const selectedIndex = Math.floor(pointerAngle / sliceAngle) % wheelPool.length;
+          const chosen = wheelPool[selectedIndex];
+
+          if (elimination) {
+            wheelPool.splice(selectedIndex, 1);
+            drawWheel();
+            if (wheelPool.length === 1) {
+              document.getElementById('wheel-result').textContent = `❌ Sale "${chosen.name}" → 🏆 ¡GANA: ${wheelPool[0].name}!`;
+            } else {
+              document.getElementById('wheel-result').textContent = `❌ Eliminada: "${chosen.name}" (Quedan ${wheelPool.length})`;
+            }
+          } else {
+            document.getElementById('wheel-result').textContent = `🏆 ¡Ha tocado: ${chosen.name}!`;
+          }
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // --- ITINERARIO ---
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function toggleItineraryPlan(id) {
+      const idx = selectedItineraryIds.indexOf(id);
+      if (idx === -1) selectedItineraryIds.push(id);
+      else selectedItineraryIds.splice(idx, 1);
+      renderItinerary();
+    }
+
+    function optimizeItinerary() {
+      if (selectedItineraryIds.length < 2) return;
+      const remaining = [...selectedItineraryIds];
+      const ordered = [remaining.shift()];
+
+      while (remaining.length > 0) {
+        const lastPlan = plans.find(p => p.id === ordered[ordered.length - 1]);
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const candidate = plans.find(p => p.id === remaining[i]);
+          const d = haversineKm(lastPlan.lat, lastPlan.lon, candidate.lat, candidate.lon);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        ordered.push(remaining.splice(bestIdx, 1)[0]);
+      }
+
+      selectedItineraryIds = ordered;
+      renderItinerary();
+    }
+
+    function clearItinerary() {
+      selectedItineraryIds = [];
+      if (itineraryPolyline) {
+        map.removeLayer(itineraryPolyline);
+        itineraryPolyline = null;
+      }
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById('itinerary-list');
+      const summary = document.getElementById('itinerary-summary');
+
+      if (itineraryPolyline) {
+        map.removeLayer(itineraryPolyline);
+        itineraryPolyline = null;
+      }
+
+      const activePlans = selectedItineraryIds
+        .map(id => plans.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (activePlans.length >= 2) {
+        let totalKm = 0;
+        const latlngs = [];
+        for (let i = 0; i < activePlans.length; i++) {
+          latlngs.push([activePlans[i].lat, activePlans[i].lon]);
+          if (i > 0) {
+            totalKm += haversineKm(
+              activePlans[i - 1].lat, activePlans[i - 1].lon,
+              activePlans[i].lat, activePlans[i].lon
+            );
+          }
+        }
+        itineraryPolyline = L.polyline(latlngs, { color: '#d97706', weight: 4, dashArray: '6, 6' }).addTo(map);
+        summary.textContent = `Paradas: ${activePlans.length} · Distancia entre puntos: ${totalKm.toFixed(1)} km`;
+      } else {
+        summary.textContent = `Selecciona al menos 2 rutas abajo para trazar el itinerario.`;
+      }
+
+      container.innerHTML = plans.map(p => {
+        const orderIndex = selectedItineraryIds.indexOf(p.id);
+        const isChecked = orderIndex !== -1;
+        return `
+          <div class="plan-card" style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="toggleItineraryPlan('${p.id}')">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} style="width:18px; height:18px;">
+            <div style="flex:1;">
+              <strong>${isChecked ? `#${orderIndex + 1} · ` : ''}${p.name}</strong>
+              <div class="plan-loc">${p.locationName || ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- BACKUP JSON ---
+    function exportData() {
+      const payload = JSON.stringify({ categories, plans }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mendigo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.plans)) plans = data.plans;
+          else if (Array.isArray(data)) plans = data;
+          if (Array.isArray(data.categories)) categories = data.categories;
+          saveState();
+          renderAll();
+          closeModal('modal-backup');
+          alert(`Importadas ${plans.length} rutas correctamente.`);
+        } catch (err) {
+          alert('El archivo JSON no es válido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderCategoryFilters();
+      renderMapMarkers();
+      renderList();
+      resetWheel();
+    }
+
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
