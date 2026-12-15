@@ -1378,26 +1378,34 @@ Información del enlace: ${infoEnlace}`;
     }
 
     function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.plans)) plans = data.plans;
-          else if (Array.isArray(data)) plans = data;
-          if (Array.isArray(data.categories)) categories = data.categories;
-          saveState();
-          renderAll();
-          closeModal('modal-backup');
-          alert(`Importadas ${plans.length} rutas correctamente.`);
-        } catch (err) {
-          alert('El archivo JSON no es válido.');
-        }
-      };
-      reader.readAsText(file);
-    }
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const cleanText = (e.target.result || '').replace(/^\uFEFF/, '').trim();
+      const data = JSON.parse(cleanText);
+      const rawPlans = Array.isArray(data.plans) ? data.plans : (Array.isArray(data) ? data : null);
+      if (!rawPlans) throw new Error('No hay lista de rutas');
 
+      plans = rawPlans.map(p => ({
+        ...p,
+        lon: p.lon !== undefined ? p.lon : p.lng,
+        locationName: p.locationName !== undefined ? p.locationName : (p.location || '')
+      }));
+
+      if (Array.isArray(data.categories)) categories = data.categories;
+      saveState();
+      renderAll();
+      closeModal('modal-backup');
+      alert(`Importadas ${plans.length} rutas correctamente.`);
+    } catch (err) {
+      alert('Error al importar: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  }
+    
     function renderAll() {
       renderCategoryFilters();
       renderMapMarkers();
