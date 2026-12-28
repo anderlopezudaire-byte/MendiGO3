@@ -133,7 +133,7 @@ border-radius: 16px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.12s;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
     }
     
     
@@ -248,7 +248,7 @@ border-radius: 18px;
       display: flex;
       gap: 5px;
     }
-    .view-col-btn { width: 34px; height: 32px; border-radius: 9px; border: 1.5px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; }
+    .view-col-btn { width: 34px; height: 32px; border-radius: 9px; border: 1.5px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
     .view-col-btn.active { border-color: var(--primary); }
     .sites-grid {
       display: grid;
@@ -391,7 +391,7 @@ border-radius: 18px;
       gap: 6px;
       align-items: center;
     }
-    .mcat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.14s ease; user-select: none; }
+    .mcat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease; user-select: none; }
     .mcat-chip.active {
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
       transform: translateY(-1px);
@@ -459,7 +459,7 @@ border-radius: 18px;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: all 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
     }
     .flag-toggle-btn.fav.active { background: #fef9c3; border-color: #eab308; color: #854d0e; }
     .flag-toggle-btn.fav.locked {
@@ -486,7 +486,7 @@ border-radius: 18px;
       color: #475569;
       font-size: 13px;
       font-weight: 800;
-      transition: all 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
     }
     .modal-flag-check input:checked + span.fav {
       background: #fef9c3; border-color: #eab308; color: #854d0e;
@@ -849,15 +849,35 @@ border-radius: 18px;
     .search-target-pin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 
     /* ---- GOTA BLANCA (MEZCLA 2+5) DESDE EXPLORADOR ---- */
+    #map {
+      --drop-stroke-w: 3.5px;
+      --drop-shadow-alpha: 0.23;
+    }
     .mendigo-drop-leaflet-icon {
       background: transparent !important;
       border: none !important;
+      contain: layout style;
     }
     .mendigo-drop-wrap {
       position: relative;
       display: inline-block;
+      contain: layout style;
       transition: opacity 0.15s ease;
       transform-origin: 50% 100%;
+    }
+    .mendigo-drop-wrap > svg {
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .mendigo-drop-wrap .mendigo-drop-body {
+      stroke-width: var(--drop-stroke-w, 3.5);
+    }
+    .mendigo-drop-wrap .mendigo-drop-body.is-dot {
+      stroke-width: max(1, calc(var(--drop-stroke-w, 3.5) * 0.65));
+    }
+    .mendigo-drop-wrap .mendigo-drop-shadow {
+      fill-opacity: var(--drop-shadow-alpha, 0.23);
     }
     .mendigo-drop-wrap.is-selected {
       transform: scale(1.16);
@@ -941,7 +961,7 @@ border-radius: 18px;
       font-weight: 800;
       color: var(--text);
       text-align: center;
-      transition: all 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
     }
     .marker-style-card.active {
       border-color: #0F452B;
@@ -4160,6 +4180,7 @@ border-radius: 18px;
       }
     });
 
+    applyDropCssVars();
     renderMapFilterPanel();
     if (state.plans.length > 0) fitAllPins();
     renderMapMarkers();
@@ -4350,11 +4371,31 @@ border-radius: 18px;
     }
   });
 
+  const _DROP_METRICS_CACHE = {
+    0: { vbH: 40, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 26.8 18 38 18 38s16-11.2 16-20.2C34 9.1 26.8 2 18 2z', cy: 17.5 },
+    1: { vbH: 45, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 28.8 18 43 18 43s16-14.2 16-25.2C34 9.1 26.8 2 18 2z', cy: 17.5 },
+    2: { vbH: 50, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 30.2 18 48 18 48s16-17.8 16-30.2C34 9.1 26.8 2 18 2z', cy: 17.5 }
+  };
+  const _dropPinHtmlCache = new Map();
+  const _dropDivIconCache = new Map();
+
+  function clearDropPinCaches() {
+    _dropPinHtmlCache.clear();
+    _dropDivIconCache.clear();
+  }
+
+  function applyDropCssVars() {
+    const mapEl = document.getElementById('map');
+    if (!mapEl) return;
+    const bw = Number(state.settings.markerBorderWidth ?? 3.5);
+    const shAlpha = Math.min(0.45, (Number(state.settings.markerShadowOpacity ?? 24) / 100) * 0.95).toFixed(2);
+    mapEl.style.setProperty('--drop-stroke-w', `${bw}`);
+    mapEl.style.setProperty('--drop-shadow-alpha', shAlpha);
+  }
+
   function getDropMetrics(tipHeightIdx) {
     const idx = Number(tipHeightIdx);
-    if (idx === 0) return { vbH: 40, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 26.8 18 38 18 38s16-11.2 16-20.2C34 9.1 26.8 2 18 2z', cy: 17.5 };
-    if (idx === 2) return { vbH: 50, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 30.2 18 48 18 48s16-17.8 16-30.2C34 9.1 26.8 2 18 2z', cy: 17.5 };
-    return { vbH: 45, d: 'M18 2C9.2 2 2 9.1 2 17.8 2 28.8 18 43 18 43s16-14.2 16-25.2C34 9.1 26.8 2 18 2z', cy: 17.5 };
+    return _DROP_METRICS_CACHE[idx === 0 || idx === 2 ? idx : 1];
   }
 
   function hexToRgbaSafe(hex, alpha) {
@@ -4392,13 +4433,18 @@ border-radius: 18px;
   }
 
   function buildDropPinHtml({ styleId, status, routeColor, cat, isMulti, mult, opts, badgesHtml = '', labelHtml = '', extraPinClass = '', forPreview = false }) {
-    const stColor = DROP_STATUS_COLOR[status] || '#ef4444';
-    const bw = Number(opts.markerBorderWidth ?? 3.5);
-    const shAlpha = (Number(opts.markerShadowOpacity ?? 24) / 100).toFixed(2);
-    const drop = getDropMetrics(opts.markerTipHeight ?? 1);
+    const tipIdx = Number(opts.markerTipHeight ?? 1);
     const catMode = opts.markerCatColorMode || 'tint';
     const iconMode = opts.markerIconMode || 'svg';
+    const catKey = isMulti ? `multi:${getMultiCategoryIconSetting()}` : ((cat && (cat.emoji || cat.id)) || 'montana-cimas');
+    const cacheKey = `${styleId}|${status}|${routeColor || ''}|${catKey}|${mult.toFixed(3)}|${tipIdx}|${catMode}|${iconMode}|${extraPinClass}|${badgesHtml}|${labelHtml}|${forPreview ? 1 : 0}`;
+    if (_dropPinHtmlCache.has(cacheKey)) {
+      return _dropPinHtmlCache.get(cacheKey);
+    }
 
+    const stColor = DROP_STATUS_COLOR[status] || '#ef4444';
+    const drop = getDropMetrics(tipIdx);
+    const bw = Number(opts.markerBorderWidth ?? 3.5);
     const w = Math.round(36 * mult);
     const h = Math.round(drop.vbH * mult);
     const iconColor = catMode === 'ultra' ? '#0F452B' : (routeColor || '#0F452B');
@@ -4429,45 +4475,45 @@ border-radius: 18px;
     }
 
     const stroke = styleId === 'punto' ? 'rgba(15,23,42,0.14)' : stColor;
-    const strokeW = styleId === 'punto' ? Math.max(1, bw * 0.65) : bw;
+    const isDot = styleId === 'punto';
+    const flatShadowEl = `<ellipse class="mendigo-drop-shadow" cx="18" cy="${drop.vbH - 1.5}" rx="7.2" ry="2.2" fill="#0f172a" />`;
 
-    // Sombra plana dentro del propio SVG (sin filter: drop-shadow en GPU)
-    const flatShadowAlpha = Math.min(0.45, Number(shAlpha) * 0.95).toFixed(2);
-    const flatShadowEl = Number(flatShadowAlpha) > 0
-      ? `<ellipse cx="18" cy="${drop.vbH - 1.5}" rx="7.2" ry="2.2" fill="rgba(15,23,42,${flatShadowAlpha})" />`
-      : '';
-
-    // Halo de estado plano dentro del SVG (ruleta / selector itinerario / resaltado)
     let haloColor = '';
     if (extraPinClass.includes('rmp-selected')) haloColor = '#f59e0b';
     else if (extraPinClass.includes('rmp-in-radius')) haloColor = '#2563eb';
     else if (extraPinClass.includes('imp-selected')) haloColor = '#b9732f';
     else if (extraPinClass.includes('itin-pin-highlighted')) haloColor = '#0F452B';
     const haloEl = haloColor
-      ? `<path d="${drop.d}" fill="none" stroke="${haloColor}" stroke-width="${(strokeW + 4.5).toFixed(1)}" stroke-opacity="0.72" />`
+      ? `<path d="${drop.d}" fill="none" stroke="${haloColor}" stroke-width="${(bw + 4.5).toFixed(1)}" stroke-opacity="0.72" />`
       : '';
 
-    const floatingDot = styleId === 'punto'
-      ? `<span style="position:absolute;bottom:2px;left:-1px;width:${dotSize}px;height:${dotSize}px;border-radius:9999px;background:${stColor};border:2px solid #FFFFFF;z-index:2;"></span>`
+    const floatingDot = isDot
+      ? `<span style="position:absolute;bottom:2px;left:-1px;width:${dotSize}px;height:${dotSize}px;border-radius:9999px;background:${stColor};border:2px solid #FFFFFF;z-index:2;pointer-events:none;"></span>`
       : '';
 
     const pulse = forPreview ? '' : `<span class="mendigo-tip-pulse" style="--pulse-color:${stColor};"></span>`;
 
-    return {
+    const result = {
       w, h,
-      html: `
-        <div class="mendigo-drop-wrap ${extraPinClass}" style="width:${w}px;height:${h}px;">
-          ${labelHtml}${pulse}
-          <svg width="${w}" height="${h}" viewBox="0 0 36 ${drop.vbH}" aria-hidden="true" style="display:block;overflow:visible;">
-            ${flatShadowEl}${haloEl}<path d="${drop.d}" fill="#FFFFFF" stroke="${stroke}" stroke-width="${strokeW}" />
-          </svg>
-          <div style="position:absolute;top:${topOffset}px;left:50%;transform:translate(-50%,-50%);width:${innerCircle}px;height:${innerCircle}px;border-radius:9999px;background:${innerTint};color:${iconColor};display:flex;align-items:center;justify-content:center;pointer-events:none;">
-            ${glyph}
-          </div>
-          ${floatingDot}
-          ${badgesHtml}
-        </div>`
+      html: `<div class="mendigo-drop-wrap ${extraPinClass}" style="width:${w}px;height:${h}px;">${labelHtml}${pulse}<svg width="${w}" height="${h}" viewBox="0 0 36 ${drop.vbH}" aria-hidden="true">${flatShadowEl}${haloEl}<path class="mendigo-drop-body${isDot ? ' is-dot' : ''}" d="${drop.d}" fill="#FFFFFF" stroke="${stroke}" /></svg><div style="position:absolute;top:${topOffset}px;left:50%;transform:translate(-50%,-50%);width:${innerCircle}px;height:${innerCircle}px;border-radius:9999px;background:${innerTint};color:${iconColor};display:flex;align-items:center;justify-content:center;pointer-events:none;">${glyph}</div>${floatingDot}${badgesHtml}</div>`
     };
+    if (_dropPinHtmlCache.size > 400) _dropPinHtmlCache.clear();
+    _dropPinHtmlCache.set(cacheKey, result);
+    return result;
+  }
+
+  function getCachedDropDivIcon(built, iconKey) {
+    if (_dropDivIconCache.has(iconKey)) return _dropDivIconCache.get(iconKey);
+    const icon = L.divIcon({
+      html: built.html,
+      className: 'mendigo-drop-leaflet-icon',
+      iconSize: [built.w, built.h],
+      iconAnchor: [Math.round(built.w / 2), built.h],
+      popupAnchor: [0, -Math.round(built.h * 0.85)]
+    });
+    if (_dropDivIconCache.size > 400) _dropDivIconCache.clear();
+    _dropDivIconCache.set(iconKey, icon);
+    return icon;
   }
 
   function renderMapMarkers() {
@@ -4489,9 +4535,7 @@ border-radius: 18px;
       state.settings.multiCategoryIcon || '',
       state.settings.multiCategoryColor || '',
       state.settings.markerTipHeight ?? 1,
-      state.settings.markerBorderWidth ?? 3.5,
       state.settings.markerIconMode || 'svg',
-      state.settings.markerShadowOpacity ?? 24,
       state.settings.markerCatColorMode || 'tint'
     ].join('~');
     const modeSig = [
@@ -4611,13 +4655,7 @@ border-radius: 18px;
               labelHtml,
               extraPinClass
             });
-            icon = L.divIcon({
-              html: built.html,
-              className: 'mendigo-drop-leaflet-icon',
-              iconSize: [built.w, built.h],
-              iconAnchor: [Math.round(built.w / 2), built.h],
-              popupAnchor: [0, -Math.round(built.h * 0.85)]
-            });
+            icon = getCachedDropDivIcon(built, `${pinStyle}|${status}|${routeFillColor}|${isMultiCat ? 'M' : mainCat.id}|${mult.toFixed(3)}|${state.settings.markerTipHeight ?? 1}|${state.settings.markerIconMode || 'svg'}|${state.settings.markerCatColorMode || 'tint'}|${extraPinClass}|${badgesHtml}|${labelHtml}`);
           } else {
             const borderWidth = Math.max(3, Math.round(size * 0.14));
             const totalOuterSize = size + borderWidth * 2;
@@ -6750,6 +6788,7 @@ border-radius: 18px;
   function setDropSetting(key, val) {
     state.settings = { ...state.settings, [key]: val };
     saveState();
+    applyDropCssVars();
     renderPinStyleCards();
     renderMapMarkers();
   }
