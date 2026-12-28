@@ -425,7 +425,7 @@ border-radius: 18px;
       line-height: 1;
       pointer-events: none;
       z-index: 3;
-      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.72));
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
     }
     .pin-flag-fav { top: -6px; left: -6px; }
     .pin-flag-want { top: -6px; right: -6px; }
@@ -839,7 +839,7 @@ border-radius: 18px;
       display: flex; align-items: center; justify-content: center;
       border-radius: 50%;
       color: #fff; font-weight: 800; font-size: 12px;
-      transition: transform 0.15s ease;
+      transition: opacity 0.15s ease;
     }
     .pin-label-tag {
       background: rgba(15, 23, 42, 0.85); color: #fff;
@@ -856,7 +856,7 @@ border-radius: 18px;
     .mendigo-drop-wrap {
       position: relative;
       display: inline-block;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, filter 0.2s ease;
+      transition: opacity 0.15s ease;
       transform-origin: 50% 100%;
     }
     .mendigo-drop-wrap.is-selected {
@@ -865,11 +865,9 @@ border-radius: 18px;
     }
     .mendigo-drop-wrap.rmp-selected {
       transform: scale(1.12);
-      filter: drop-shadow(0 0 4px #f59e0b) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)) !important;
     }
     .mendigo-drop-wrap.rmp-in-radius {
       opacity: 1;
-      filter: drop-shadow(0 0 4px #2563eb) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3)) !important;
     }
     .mendigo-drop-wrap.rmp-unselected,
     .mendigo-drop-wrap.imp-unselected {
@@ -877,15 +875,12 @@ border-radius: 18px;
     }
     .mendigo-drop-wrap.imp-selected {
       transform: scale(1.12);
-      filter: drop-shadow(0 0 4px #b9732f) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)) !important;
     }
     .mendigo-drop-wrap.itin-pin-dimmed {
-      opacity: 0.3;
-      filter: grayscale(0.35) !important;
+      opacity: 0.32;
     }
     .mendigo-drop-wrap.itin-pin-highlighted {
       transform: scale(1.08);
-      filter: drop-shadow(0 0 4px #0F452B) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35)) !important;
     }
     .mendigo-drop-wrap .pin-multi-badge {
       bottom: 18%;
@@ -1420,14 +1415,37 @@ border-radius: 18px;
     .map-pill-btn {
       background: rgba(255, 255, 255, 0.975);
       border: 1px solid rgba(15, 69, 43, 0.12);
+      border-radius: 11px;
+      padding: 7px 11px 7px 9px;
+      gap: 6px;
       color: var(--text);
       font-weight: 700;
       box-shadow: var(--shadow-sm);
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .map-pill-btn:active { transform: scale(0.97); }
+    .map-pill-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--primary);
+      transition: color 0.15s ease;
+    }
+    .map-pill-ico svg {
+      width: 15px;
+      height: 15px;
+      display: block;
     }
     .map-pill-btn.filtered-active {
       background: var(--primary);
       border-color: var(--primary);
+      color: #ffffff;
+    }
+    .map-pill-btn.filtered-active .map-pill-ico,
+    .map-pill-btn.itin-active .map-pill-ico {
       color: #ffffff;
     }
 
@@ -1700,7 +1718,6 @@ border-radius: 18px;
       border-left: 13px solid transparent;
       border-right: 13px solid transparent;
       border-top: 24px solid var(--accent);
-      filter: drop-shadow(0 3px 5px rgba(15, 69, 43, 0.28));
     }
     .wheel-pointer::after {
       content: "";
@@ -1804,8 +1821,7 @@ border-radius: 18px;
     }
 
     .itin-pin-dimmed {
-      opacity: 0.32;
-      filter: grayscale(0.25);
+      opacity: 0.35;
     }
     .itin-pin-highlighted {
       box-shadow: 0 0 0 3px #ffffff, 0 0 0 5.5px var(--primary), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
@@ -2221,11 +2237,26 @@ border-radius: 18px;
 
       <!-- Floating Map Tools -->
       <div class="map-floating-tools">
-        <button class="map-pill-btn" onclick="toggleMapFilterPanel()" id="map-filter-btn">Filtros</button>
-        <button class="map-pill-btn" onclick="cycleTileLayer()" id="tile-toggle-btn">Topo</button>
-        <button class="map-pill-btn" onclick="fitAllPins()">Centrar</button>
-        <button class="map-pill-btn" onclick="toggleAllGpx()" id="gpx-toggle-btn">GPX</button>
-        <button class="map-pill-btn" onclick="toggleSavedItinMapDrawer()" id="itin-map-btn">Itinerarios</button>
+        <button class="map-pill-btn" onclick="toggleMapFilterPanel()" id="map-filter-btn">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="6" x2="14" y2="6"/><line x1="10" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="18" x2="16" y2="18"/><line x1="12" y1="18" x2="3" y2="18"/><line x1="14" y1="3.5" x2="14" y2="8.5"/><line x1="8" y1="9.5" x2="8" y2="14.5"/><line x1="16" y1="15.5" x2="16" y2="20.5"/></svg></span>
+          <span class="map-pill-label">Filtros</span>
+        </button>
+        <button class="map-pill-btn" onclick="cycleTileLayer()" id="tile-toggle-btn">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6-11 4.2 7L16.5 10.5 21 19H3z"/><path d="M6.7 12.6 9.3 14l2.2-1.4"/></svg></span>
+          <span class="map-pill-label">Topo</span>
+        </button>
+        <button class="map-pill-btn" onclick="fitAllPins()">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="22"/><line x1="2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="22" y2="12"/></svg></span>
+          <span class="map-pill-label">Centrar</span>
+        </button>
+        <button class="map-pill-btn" onclick="toggleAllGpx()" id="gpx-toggle-btn" style="opacity:0.5;" title="Mostrar/ocultar todos los tracks GPX">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 16 7.5 10.5 11.5 14 16 7.5 21 14"/><line x1="3" y1="19.5" x2="21" y2="19.5" stroke-opacity="0.45"/></svg></span>
+          <span class="map-pill-label">GPX</span>
+        </button>
+        <button class="map-pill-btn" onclick="toggleSavedItinMapDrawer()" id="itin-map-btn">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18h4.2a3 3 0 0 0 0-6h-1a3 3 0 0 1 0-6h4.2"/></svg></span>
+          <span class="map-pill-label">Itinerarios</span>
+        </button>
       </div>
 
       <!-- Multi-Select Map Filter Panel -->
@@ -3194,7 +3225,13 @@ border-radius: 18px;
   let markersLayer = null;
   let gpxLayer = null;
   let savedItinLayer = null;
-  let showAllGpx = true;
+  let showAllGpx = false; // Carga bajo demanda: evita dibujar todos los GPX al arrancar
+  let focusedGpxPlanId = null; // Track puntual mostrado desde "Ver GPX en mapa"
+  const FAR_ZOOM_THRESHOLD = 7; // En zoom <= 7 cambia pines SVG por circleMarker ligeros en Canvas
+  let lastRenderedFarZoom = null;
+  let geocodeAbortController = null;
+  let aiPlaceAbortController = null;
+  const gpxSimplifyCache = new WeakMap();
 
   // Saved itinerary map overlay & road routing state
   const ITIN_DAY_COLORS = [
@@ -4023,29 +4060,66 @@ border-radius: 18px;
     const filterBtn = document.getElementById('map-filter-btn');
     if (filterBtn) {
       filterBtn.classList.toggle('filtered-active', isFiltered);
-      filterBtn.textContent = isFiltered ? `Filtros (${visible}/${total})` : 'Filtros';
+      const filterLabel = filterBtn.querySelector('.map-pill-label');
+      const filterTxt = isFiltered ? `Filtros (${visible}/${total})` : 'Filtros';
+      if (filterLabel) filterLabel.textContent = filterTxt;
+      else filterBtn.textContent = filterTxt;
     }
   }
 
   /* ---------------- MAP & PLACE SEARCH ---------------- */
+  function isFarZoomMode() {
+    if (!map) return false;
+    return (
+      map.getZoom() <= FAR_ZOOM_THRESHOLD &&
+      !state.settings.showPinLabels &&
+      !rouletteMapPickerActive &&
+      !itinMapPickerActive &&
+      !activeMapItineraryId
+    );
+  }
+
+  function updateGpxToggleBtnUI() {
+    const btn = document.getElementById('gpx-toggle-btn');
+    if (!btn) return;
+    btn.style.opacity = showAllGpx ? '1' : (focusedGpxPlanId ? '0.8' : '0.5');
+    btn.classList.toggle('filtered-active', showAllGpx);
+  }
+
   function initMap() {
-    map = L.map('map', { zoomControl: false, preferCanvas: true }).setView([42.85, -1.5], 8);
+    map = L.map('map', {
+      zoomControl: false,
+      preferCanvas: true,
+      fadeAnimation: false,
+      renderer: L.canvas({ padding: 0.35 })
+    }).setView([42.85, -1.5], 8);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    const tilePerfOpts = {
+      updateWhenZooming: false,
+      updateWhenIdle: true,
+      keepBuffer: 2,
+      detectRetina: false
+    };
 
     tileLayers = {
       topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        ...tilePerfOpts,
         maxZoom: 17,
         attribution: '© OpenTopoMap'
       }),
       osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        ...tilePerfOpts,
         maxZoom: 19,
         attribution: '© OpenStreetMap'
       }),
       sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        ...tilePerfOpts,
         maxZoom: 18,
         attribution: '© Esri'
       }),
       light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        ...tilePerfOpts,
         maxZoom: 19,
         attribution: '© OpenStreetMap © CARTO'
       })
@@ -4054,6 +4128,7 @@ border-radius: 18px;
     currentTileKey = tileLayers[state.settings.defaultTile] ? state.settings.defaultTile : 'topo';
     tileLayers[currentTileKey].addTo(map);
     updateTileButtonLabel();
+    updateGpxToggleBtnUI();
 
     markersLayer = L.layerGroup().addTo(map);
     gpxLayer = L.layerGroup().addTo(map);
@@ -4077,9 +4152,17 @@ border-radius: 18px;
       }
     });
 
+    // Solo cambia entre círculos Canvas y pines SVG al cruzar el umbral en zoomend
+    map.on('zoomend', () => {
+      const farNow = isFarZoomMode();
+      if (farNow !== lastRenderedFarZoom) {
+        renderMapMarkers();
+      }
+    });
+
     renderMapFilterPanel();
-    renderMapMarkers();
     if (state.plans.length > 0) fitAllPins();
+    renderMapMarkers();
 
     const input = document.getElementById('map-place-input');
     input.addEventListener('input', () => {
@@ -4111,16 +4194,31 @@ border-radius: 18px;
     updateTileButtonLabel();
   }
 
+  const TILE_LAYER_ICONS = {
+    topo: '<path d="m3 19 6-11 4.2 7L16.5 10.5 21 19H3z"/><path d="M6.7 12.6 9.3 14l2.2-1.4"/>',
+    osm: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
+    sat: '<circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/>',
+    light: '<rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="9.5" y1="21" x2="9.5" y2="9.5"/>'
+  };
+
   function updateTileButtonLabel() {
     const names = { topo: 'Topo', osm: 'Mapa', sat: 'Satélite', light: 'Minimalista' };
-    document.getElementById('tile-toggle-btn').textContent = names[currentTileKey] || 'Topo';
+    const btn = document.getElementById('tile-toggle-btn');
+    if (!btn) return;
+    const labelEl = btn.querySelector('.map-pill-label');
+    const txt = names[currentTileKey] || 'Topo';
+    if (labelEl) labelEl.textContent = txt;
+    else btn.textContent = txt;
+    const svgEl = btn.querySelector('.map-pill-ico svg');
+    if (svgEl) svgEl.innerHTML = TILE_LAYER_ICONS[currentTileKey] || TILE_LAYER_ICONS.topo;
   }
 
   function toggleAllGpx() {
     showAllGpx = !showAllGpx;
-    document.getElementById('gpx-toggle-btn').style.opacity = showAllGpx ? '1' : '0.5';
+    focusedGpxPlanId = null;
+    updateGpxToggleBtnUI();
     renderMapMarkers();
-    showToast(showAllGpx ? 'Tracks GPX visibles' : 'Tracks GPX ocultos');
+    showToast(showAllGpx ? 'Todos los tracks GPX visibles' : 'Tracks GPX ocultos');
   }
 
   const DROP_STATUS_COLOR = { done: '#16a34a', partial: '#eab308', pending: '#ef4444' };
@@ -4332,10 +4430,25 @@ border-radius: 18px;
 
     const stroke = styleId === 'punto' ? 'rgba(15,23,42,0.14)' : stColor;
     const strokeW = styleId === 'punto' ? Math.max(1, bw * 0.65) : bw;
-    const shadowFilter = `filter:drop-shadow(0 5px 10px rgba(15,23,42,${shAlpha})) drop-shadow(0 1px 2px rgba(15,23,42,${(shAlpha * 0.6).toFixed(2)}));`;
+
+    // Sombra plana dentro del propio SVG (sin filter: drop-shadow en GPU)
+    const flatShadowAlpha = Math.min(0.45, Number(shAlpha) * 0.95).toFixed(2);
+    const flatShadowEl = Number(flatShadowAlpha) > 0
+      ? `<ellipse cx="18" cy="${drop.vbH - 1.5}" rx="7.2" ry="2.2" fill="rgba(15,23,42,${flatShadowAlpha})" />`
+      : '';
+
+    // Halo de estado plano dentro del SVG (ruleta / selector itinerario / resaltado)
+    let haloColor = '';
+    if (extraPinClass.includes('rmp-selected')) haloColor = '#f59e0b';
+    else if (extraPinClass.includes('rmp-in-radius')) haloColor = '#2563eb';
+    else if (extraPinClass.includes('imp-selected')) haloColor = '#b9732f';
+    else if (extraPinClass.includes('itin-pin-highlighted')) haloColor = '#0F452B';
+    const haloEl = haloColor
+      ? `<path d="${drop.d}" fill="none" stroke="${haloColor}" stroke-width="${(strokeW + 4.5).toFixed(1)}" stroke-opacity="0.72" />`
+      : '';
 
     const floatingDot = styleId === 'punto'
-      ? `<span style="position:absolute;bottom:2px;left:-1px;width:${dotSize}px;height:${dotSize}px;border-radius:9999px;background:${stColor};border:2px solid #FFFFFF;box-shadow:0 1px 3px rgba(15,23,42,0.22);z-index:2;"></span>`
+      ? `<span style="position:absolute;bottom:2px;left:-1px;width:${dotSize}px;height:${dotSize}px;border-radius:9999px;background:${stColor};border:2px solid #FFFFFF;z-index:2;"></span>`
       : '';
 
     const pulse = forPreview ? '' : `<span class="mendigo-tip-pulse" style="--pulse-color:${stColor};"></span>`;
@@ -4343,10 +4456,10 @@ border-radius: 18px;
     return {
       w, h,
       html: `
-        <div class="mendigo-drop-wrap ${extraPinClass}" style="width:${w}px;height:${h}px;${shadowFilter}">
+        <div class="mendigo-drop-wrap ${extraPinClass}" style="width:${w}px;height:${h}px;">
           ${labelHtml}${pulse}
           <svg width="${w}" height="${h}" viewBox="0 0 36 ${drop.vbH}" aria-hidden="true" style="display:block;overflow:visible;">
-            <path d="${drop.d}" fill="#FFFFFF" stroke="${stroke}" stroke-width="${strokeW}" />
+            ${flatShadowEl}${haloEl}<path d="${drop.d}" fill="#FFFFFF" stroke="${stroke}" stroke-width="${strokeW}" />
           </svg>
           <div style="position:absolute;top:${topOffset}px;left:50%;transform:translate(-50%,-50%);width:${innerCircle}px;height:${innerCircle}px;border-radius:9999px;background:${innerTint};color:${iconColor};display:flex;align-items:center;justify-content:center;pointer-events:none;">
             ${glyph}
@@ -4364,21 +4477,25 @@ border-radius: 18px;
     const showLabels = Boolean(state.settings.showPinLabels);
     const pinStyle = state.settings.pinStyle || 'classic';
     const zoomPreset = state.settings.markerZoomPreset || 'normal';
+    const farZoom = isFarZoomMode();
+    lastRenderedFarZoom = farZoom;
+    const shouldRenderAnyGpx = showAllGpx || Boolean(focusedGpxPlanId);
+
     const settingsSig = [
       size,
       showLabels ? 1 : 0,
       pinStyle,
       zoomPreset,
-      state.settings.multiCatIcon || '',
-      state.settings.dropTipHeight || '',
-      state.settings.dropRingWidth || '',
-      state.settings.dropIconMode || '',
-      state.settings.dropIconScale || '',
-      state.settings.dropBorderMode || '',
-      state.settings.dropInnerRing || '',
-      state.settings.dropShadow || ''
+      state.settings.multiCategoryIcon || '',
+      state.settings.multiCategoryColor || '',
+      state.settings.markerTipHeight ?? 1,
+      state.settings.markerBorderWidth ?? 3.5,
+      state.settings.markerIconMode || 'svg',
+      state.settings.markerShadowOpacity ?? 24,
+      state.settings.markerCatColorMode || 'tint'
     ].join('~');
     const modeSig = [
+      farZoom ? 'FZ' : 'NZ',
       rouletteMapPickerActive ? 'R' : '0',
       roulettePickerSubMode,
       itinMapPickerActive ? 'I' : '0',
@@ -4391,7 +4508,7 @@ border-radius: 18px;
       ? new Map(getItinMapPickerIdsRef().map((id, i) => [id, i]))
       : null;
 
-    if (!showAllGpx && gpxLayer) {
+    if (!shouldRenderAnyGpx && gpxLayer) {
       if (Object.keys(mapGpxLayersById).length > 0) {
         gpxLayer.clearLayers();
         mapGpxLayersById = {};
@@ -4458,66 +4575,78 @@ border-radius: 18px;
         }
 
         const flagFontPx = Math.max(10, Math.min(14, Math.round(size * 0.42)));
-        let icon;
-        if (pinStyle === 'anillo' || pinStyle === 'punto') {
-          const zoomScaleMap = { far: 0.72, normal: 1, active: 1.18 };
-          const mult = Math.max(0.6, (zoomScaleMap[zoomPreset] || 1) * (size / 24));
-          const badgesHtml = `
-            ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
-            ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
-            ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
-            ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
-          `;
-          const labelHtml = (showLabels || zoomPreset === 'active')
-            ? `<div class="pin-label-tag" style="position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:4px;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid ${DROP_STATUS_COLOR[status] || '#cbd5e1'};box-shadow:0 1px 4px rgba(15,23,42,0.18);pointer-events:none;">${escapeHtml(plan.name)}</div>`
-            : '';
-          const built = buildDropPinHtml({
-            styleId: pinStyle,
-            status,
-            routeColor: routeFillColor,
-            cat: mainCat,
-            isMulti: isMultiCat,
-            mult,
-            opts: state.settings,
-            badgesHtml,
-            labelHtml,
-            extraPinClass
-          });
-          icon = L.divIcon({
-            html: built.html,
-            className: 'mendigo-drop-leaflet-icon',
-            iconSize: [built.w, built.h],
-            iconAnchor: [Math.round(built.w / 2), built.h],
-            popupAnchor: [0, -Math.round(built.h * 0.85)]
+        let marker;
+        if (farZoom) {
+          marker = L.circleMarker([plan.lat, plan.lng], {
+            radius: Math.max(5.5, Math.min(10, Math.round(size * 0.28))),
+            fillColor: routeFillColor,
+            fillOpacity: 0.92,
+            color: statusColor,
+            weight: 2.5,
+            opacity: 0.95
           });
         } else {
-          const borderWidth = Math.max(3, Math.round(size * 0.14));
-          const totalOuterSize = size + borderWidth * 2;
-          const pinShadowStyle = (!rouletteMapPickerActive && !itinMapPickerActive && !activeMapItineraryId)
-            ? `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88), 0 0 0 1.5px rgba(15,23,42,0.35), 0 3px 8px rgba(0,0,0,0.42);`
-            : `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88);`;
-          const labelStatusStyle = `style="border: 1.5px solid ${statusColor};"`;
-          const html = `
-            <div style="display:flex; flex-direction:column; align-items:center; position:relative;">
-              <div class="custom-pin ${extraPinClass}" style="position:relative; width:${size}px; height:${size}px; background:${escapeHtml(routeFillColor)}; border:${borderWidth}px solid ${statusColor}; font-size:${Math.round(size * 0.46)}px; ${pinShadowStyle}">
-                ${emoji}
-                ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
-                ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
-                ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
-                ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
+          let icon;
+          if (pinStyle === 'anillo' || pinStyle === 'punto') {
+            const zoomScaleMap = { far: 0.72, normal: 1, active: 1.18 };
+            const mult = Math.max(0.6, (zoomScaleMap[zoomPreset] || 1) * (size / 24));
+            const badgesHtml = `
+              ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
+              ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
+              ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
+              ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
+            `;
+            const labelHtml = (showLabels || zoomPreset === 'active')
+              ? `<div class="pin-label-tag" style="position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:4px;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid ${DROP_STATUS_COLOR[status] || '#cbd5e1'};pointer-events:none;">${escapeHtml(plan.name)}</div>`
+              : '';
+            const built = buildDropPinHtml({
+              styleId: pinStyle,
+              status,
+              routeColor: routeFillColor,
+              cat: mainCat,
+              isMulti: isMultiCat,
+              mult,
+              opts: state.settings,
+              badgesHtml,
+              labelHtml,
+              extraPinClass
+            });
+            icon = L.divIcon({
+              html: built.html,
+              className: 'mendigo-drop-leaflet-icon',
+              iconSize: [built.w, built.h],
+              iconAnchor: [Math.round(built.w / 2), built.h],
+              popupAnchor: [0, -Math.round(built.h * 0.85)]
+            });
+          } else {
+            const borderWidth = Math.max(3, Math.round(size * 0.14));
+            const totalOuterSize = size + borderWidth * 2;
+            const pinShadowStyle = (!rouletteMapPickerActive && !itinMapPickerActive && !activeMapItineraryId)
+              ? `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88), 0 0 0 1.5px rgba(15,23,42,0.28);`
+              : `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88);`;
+            const labelStatusStyle = `style="border: 1.5px solid ${statusColor};"`;
+            const html = `
+              <div style="display:flex; flex-direction:column; align-items:center; position:relative;">
+                <div class="custom-pin ${extraPinClass}" style="position:relative; width:${size}px; height:${size}px; background:${escapeHtml(routeFillColor)}; border:${borderWidth}px solid ${statusColor}; font-size:${Math.round(size * 0.46)}px; ${pinShadowStyle}">
+                  ${emoji}
+                  ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
+                  ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
+                  ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
+                  ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
+                </div>
+                ${showLabels ? `<div class="pin-label-tag" ${labelStatusStyle}>${escapeHtml(plan.name)}</div>` : ''}
               </div>
-              ${showLabels ? `<div class="pin-label-tag" ${labelStatusStyle}>${escapeHtml(plan.name)}</div>` : ''}
-            </div>
-          `;
-          icon = L.divIcon({
-            html,
-            className: '',
-            iconSize: [totalOuterSize, totalOuterSize],
-            iconAnchor: [totalOuterSize / 2, totalOuterSize / 2]
-          });
-        }
+            `;
+            icon = L.divIcon({
+              html,
+              className: '',
+              iconSize: [totalOuterSize, totalOuterSize],
+              iconAnchor: [totalOuterSize / 2, totalOuterSize / 2]
+            });
+          }
 
-        const marker = L.marker([plan.lat, plan.lng], inItinPicker ? { icon, zIndexOffset: 500 } : { icon });
+          marker = L.marker([plan.lat, plan.lng], inItinPicker ? { icon, zIndexOffset: 500 } : { icon });
+        }
 
         if (rouletteMapPickerActive) {
           marker.on('click', (e) => {
@@ -4567,7 +4696,7 @@ border-radius: 18px;
         mapMarkerSigById[plan.id] = markerSig;
       }
 
-      if (showAllGpx && gpxLayer) {
+      if (shouldRenderAnyGpx && gpxLayer && (showAllGpx || plan.id === focusedGpxPlanId)) {
         const gpxEntries = getPlanGpxEntries(plan);
         if (gpxEntries.length > 0) {
           visibleGpxIds.add(plan.id);
@@ -4600,10 +4729,12 @@ border-radius: 18px;
                   <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:5px; border:none; border-radius:7px; background:#0f452b; color:#fff; font-weight:700; font-size:11.5px; cursor:pointer;">Ver ficha y enlace</button>
                 </div>
               `;
-              const line = L.polyline(entry.gpx.points, {
+              const displayPts = getOptimizedGpxPoints(entry.gpx.points, 280);
+              const line = L.polyline(displayPts, {
                 color: trackColor,
                 weight: 4,
                 opacity: 0.95,
+                smoothFactor: 2.5,
                 lineJoin: 'round',
                 lineCap: 'round'
               }).bindPopup(gpxPopup).addTo(gpxLayer);
@@ -4624,7 +4755,7 @@ border-radius: 18px;
       }
     });
 
-    if (showAllGpx && gpxLayer) {
+    if (shouldRenderAnyGpx && gpxLayer) {
       Object.keys(mapGpxLayersById).forEach(id => {
         if (!visibleGpxIds.has(id)) {
           mapGpxLayersById[id].forEach(pl => gpxLayer.removeLayer(pl));
@@ -5402,9 +5533,8 @@ border-radius: 18px;
     const plan = state.plans.find(p => p.id === planId);
     if (!plan) return;
     if (!showAllGpx) {
-      showAllGpx = true;
-      const btn = document.getElementById('gpx-toggle-btn');
-      if (btn) btn.style.opacity = '1';
+      focusedGpxPlanId = planId;
+      updateGpxToggleBtnUI();
       renderMapMarkers();
     }
     const targetGpx = (linkIdx >= 0 && plan.links && plan.links[linkIdx] && isValidGpx(plan.links[linkIdx].gpx))
@@ -6111,9 +6241,15 @@ border-radius: 18px;
   async function geocodeFormLocation() {
     const q = document.getElementById('f-location').value.trim();
     if (!q) { showToast('Escribe un pueblo o monte primero'); return; }
+    if (geocodeAbortController) { geocodeAbortController.abort(); }
+    const controller = new AbortController();
+    geocodeAbortController = controller;
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(q)}`);
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(q)}`, { signal: controller.signal });
+      clearTimeout(timer);
       const data = await res.json();
+      if (controller.signal.aborted) return;
       if (data && data[0]) {
         document.getElementById('f-lat').value = parseFloat(data[0].lat).toFixed(5);
         document.getElementById('f-lng').value = parseFloat(data[0].lon).toFixed(5);
@@ -6122,7 +6258,11 @@ border-radius: 18px;
         showToast('No se encontró esa ubicación');
       }
     } catch (e) {
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') return;
       showToast('Error al buscar coordenadas');
+    } finally {
+      if (geocodeAbortController === controller) geocodeAbortController = null;
     }
   }
 
@@ -6156,8 +6296,8 @@ border-radius: 18px;
       }
     }
 
-    const step = Math.max(1, Math.floor(raw.length / 350));
-    const simplified = raw.filter((_, idx) => idx % step === 0).map(p => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5))]);
+    const rawCoords = raw.map(p => [p.lat, p.lng]);
+    const simplified = simplifyGpxPoints(rawCoords, 280);
 
     return {
       name: fileName,
@@ -6165,6 +6305,86 @@ border-radius: 18px;
       distanceKm: Number(dist.toFixed(1)),
       elevationGain: Math.round(gain)
     };
+  }
+
+  function pointToSegDistSq(pt, a, b) {
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    if (dx !== 0 || dy !== 0) {
+      const t = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (dx * dx + dy * dy);
+      if (t > 1) {
+        return (pt[0] - b[0]) ** 2 + (pt[1] - b[1]) ** 2;
+      } else if (t > 0) {
+        const px = a[0] + dx * t;
+        const py = a[1] + dy * t;
+        return (pt[0] - px) ** 2 + (pt[1] - py) ** 2;
+      }
+    }
+    return (pt[0] - a[0]) ** 2 + (pt[1] - a[1]) ** 2;
+  }
+
+  function simplifyPointsDP(coords, epsilon) {
+    const n = coords.length;
+    if (n <= 2) return coords;
+    const sqEps = epsilon * epsilon;
+    const keep = new Uint8Array(n);
+    keep[0] = 1;
+    keep[n - 1] = 1;
+    const stack = [[0, n - 1]];
+    while (stack.length > 0) {
+      const [first, last] = stack.pop();
+      let maxDist = 0;
+      let idx = -1;
+      for (let i = first + 1; i < last; i++) {
+        const d = pointToSegDistSq(coords[i], coords[first], coords[last]);
+        if (d > maxDist) {
+          maxDist = d;
+          idx = i;
+        }
+      }
+      if (maxDist > sqEps && idx !== -1) {
+        keep[idx] = 1;
+        stack.push([first, idx], [idx, last]);
+      }
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      if (keep[i]) out.push(coords[i]);
+    }
+    return out;
+  }
+
+  function simplifyGpxPoints(coords, maxPts = 280) {
+    if (!Array.isArray(coords) || coords.length === 0) return [];
+    const roundPt = (p) => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))];
+    if (coords.length <= maxPts) return coords.map(roundPt);
+
+    let eps = 0.00004; // ~4m
+    let out = simplifyPointsDP(coords, eps);
+    let guard = 0;
+    while (out.length > maxPts && guard < 16) {
+      eps *= 1.45;
+      out = simplifyPointsDP(coords, eps);
+      guard++;
+    }
+    if (out.length > maxPts) {
+      const step = (out.length - 1) / (maxPts - 1);
+      const reduced = [];
+      for (let i = 0; i < maxPts - 1; i++) {
+        reduced.push(out[Math.round(i * step)]);
+      }
+      reduced.push(out[out.length - 1]);
+      out = reduced;
+    }
+    return out.map(roundPt);
+  }
+
+  function getOptimizedGpxPoints(points, maxPts = 280) {
+    if (!Array.isArray(points) || points.length <= maxPts + 20) return points;
+    if (gpxSimplifyCache.has(points)) return gpxSimplifyCache.get(points);
+    const simplified = simplifyGpxPoints(points, maxPts);
+    gpxSimplifyCache.set(points, simplified);
+    return simplified;
   }
 
   async function savePlanFromModal() {
@@ -7637,14 +7857,23 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
           anchorCoords = { lat: localMatch.lat, lng: localMatch.lng };
           anchorLabel = candidatePlace;
         } else {
+          if (aiPlaceAbortController) { aiPlaceAbortController.abort(); }
+          const aiCtrl = new AbortController();
+          aiPlaceAbortController = aiCtrl;
+          const aiTimer = setTimeout(() => aiCtrl.abort(), 8000);
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(candidatePlace)}`);
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(candidatePlace)}`, { signal: aiCtrl.signal });
+            clearTimeout(aiTimer);
             const data = await res.json();
-            if (data && data[0]) {
+            if (!aiCtrl.signal.aborted && data && data[0]) {
               anchorCoords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
               anchorLabel = data[0].display_name.split(',')[0];
             }
-          } catch (e) {}
+          } catch (e) {
+            clearTimeout(aiTimer);
+          } finally {
+            if (aiPlaceAbortController === aiCtrl) aiPlaceAbortController = null;
+          }
         }
       }
     }
@@ -8469,13 +8698,11 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
     const btn = document.getElementById('itin-map-btn');
     if (!btn) return;
     const activeTrip = getActiveSavedItineraryObj();
-    if (activeTrip) {
-      btn.classList.add('itin-active');
-      btn.textContent = 'Itinerario ✓';
-    } else {
-      btn.classList.remove('itin-active');
-      btn.textContent = 'Itinerarios';
-    }
+    const labelEl = btn.querySelector('.map-pill-label');
+    const txt = activeTrip ? 'Itinerario ✓' : 'Itinerarios';
+    btn.classList.toggle('itin-active', Boolean(activeTrip));
+    if (labelEl) labelEl.textContent = txt;
+    else btn.textContent = txt;
   }
 
   function buildRoadConnectedCoords(fromPlan, toPlan, rawRoadCoords) {
@@ -8631,6 +8858,7 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
       color: '#ffffff',
       weight: haloWeight,
       opacity: haloOpacity,
+      smoothFactor: 2.0,
       dashArray: dash,
       lineCap: 'round',
       lineJoin: 'round',
@@ -8641,6 +8869,7 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
       color: legObj.color,
       weight,
       opacity: mainOpacity,
+      smoothFactor: 2.0,
       dashArray: dash,
       lineCap: 'round',
       lineJoin: 'round'
