@@ -14,102 +14,26 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
-    :root {
-      --bg: #f6f8f6;
-      --card: #ffffff;
-      --primary: #0b3b2b;
-      --primary-mid: #14533e;
-      --primary-light: #e8f0ec;
-      --accent: #0b3b2b;
-      --accent-dark: #07281d;
-      --danger: #dc2626;
-      --danger-light: #fef2f2;
-      --warn: #d97706;
-      --warn-light: #fffbeb;
-      --success: #0f766e;
-      --success-light: #f0fdfa;
-      --text: #111815;
-      --muted: #64706a;
-      --border: #e3e8e5;
-      --radius: 18px;
-      --nav-h: 66px;
-      --header-h: 64px;
-    }
+    
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
     /* HEADER */
-    header {
-      height: var(--header-h);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      color: var(--text);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(11, 59, 43, 0.04);
-      z-index: 1000;
-      flex-shrink: 0;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(11, 59, 43, 0.06);
-    }
-    .brand-logo svg {
-      width: 24px; height: 24px;
-    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 1000; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; min-width: 0; }
+    .brand-logo { font-size: 20px; flex-shrink: 0; }
+    
     .brand-info { min-width: 0; }
     .brand-title-row { display: flex; align-items: center; gap: 6px; }
-    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.35px; color: var(--primary); }
-    .saved-badge {
-      font-size: 10.5px; font-weight: 700;
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid rgba(11, 59, 43, 0.14);
-      padding: 2px 8px; border-radius: 999px;
-      white-space: nowrap;
-    }
-    .brand-stats {
-      font-size: 11.5px; color: var(--muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      margin-top: 1px;
-      font-weight: 500;
-    }
+    
+    .saved-badge { border-radius: 999px; white-space: nowrap; }
+    .brand-stats { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 11px;
-      border: 1px solid var(--border);
-      background: #ffffff; color: var(--primary);
-      font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-    .icon-btn:active { background: var(--primary-light); transform: scale(0.95); }
-    .add-btn {
-      height: 36px; padding: 0 14px; border-radius: 11px; border: none;
-      background: var(--primary); color: #ffffff;
-      font-weight: 700; font-size: 13.5px; cursor: pointer;
-      display: flex; align-items: center; gap: 4px;
-      box-shadow: 0 3px 10px rgba(11, 59, 43, 0.18);
-    }
-    .add-btn:active { transform: scale(0.96); background: var(--accent-dark); }
+    .icon-btn { font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    
+    .add-btn { border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    
 
     /* MAIN VIEWS */
     main {
@@ -140,69 +64,12 @@
       gap: 6px;
       pointer-events: none;
     }
-    .map-search-bar {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius: 14px;
-      padding: 6px 10px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      gap: 6px;
-    }
-    .map-search-bar input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      min-width: 0;
-    }
-    .map-search-btn {
-      border: none;
-      background: var(--primary-mid);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12.5px;
-      padding: 6px 11px;
-      border-radius: 9px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .map-clear-btn {
-      border: none;
-      background: #e2e8f0;
-      color: #475569;
-      width: 24px; height: 24px;
-      border-radius: 50%;
-      font-size: 12px;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .map-search-results {
-      pointer-events: auto;
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-      border: 1px solid var(--border);
-      max-height: 240px;
-      overflow-y: auto;
-      display: none;
-    }
-    .search-result-group {
-      padding: 6px 12px 2px;
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: #f8fafc;
-    }
+    .map-search-bar { pointer-events: auto; display: flex; align-items: center; padding: 6px 10px; gap: 6px; }
+    .map-search-bar input { flex: 1; border: none; background: transparent; font-size: 14px; outline: none; min-width: 0; }
+    .map-search-btn { border: none; font-size: 12.5px; padding: 6px 11px; cursor: pointer; flex-shrink: 0; }
+    .map-clear-btn { border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center; flex-shrink: 0; }
+    .map-search-results { pointer-events: auto; background: #fff; max-height: 240px; overflow-y: auto; display: none; }
+    .search-result-group { padding: 6px 12px 2px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
     .search-result-item {
       padding: 9px 12px;
       border-bottom: 1px solid #f1f5f9;
@@ -213,7 +80,7 @@
       font-size: 13px;
     }
     .search-result-item:last-child { border-bottom: none; }
-    .search-result-item:active { background: #f1f5f9; }
+    
     .search-result-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
     /* MAP CONTROLS & FILTER PANEL */
@@ -226,24 +93,8 @@
       flex-direction: column;
       gap: 6px;
     }
-    .map-pill-btn {
-      background: rgba(255,255,255,0.96);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-      cursor: pointer;
-      display: flex; align-items: center; gap: 5px;
-      white-space: nowrap;
-    }
-    .map-pill-btn.filtered-active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .map-pill-btn { border-radius: 10px; padding: 7px 10px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    
 
     .map-filter-panel {
       position: absolute;
@@ -252,9 +103,8 @@
       right: 10px;
       max-width: 440px;
       z-index: 830;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.99);
+border-radius: 16px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
       border: 1px solid var(--border);
       padding: 12px;
@@ -265,17 +115,7 @@
       overflow-y: auto;
     }
     .map-filter-panel.open { display: flex; }
-    .mfp-section-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .mfp-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
     .mfp-chips {
       display: flex;
       flex-wrap: wrap;
@@ -295,14 +135,10 @@
       gap: 4px;
       transition: all 0.12s;
     }
-    .mfp-chip.active {
-      background: var(--primary-light);
-      border-color: var(--primary-mid);
-      color: var(--primary);
-    }
-    .mfp-chip.st-pending.active { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
-    .mfp-chip.st-partial.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    .mfp-chip.st-done.active { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    
+    
+    
+    
 
     /* NEARBY SHEET */
     .nearby-sheet {
@@ -311,9 +147,8 @@
       right: 10px;
       bottom: 10px;
       z-index: 820;
-      background: rgba(255,255,255,0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.99);
+border-radius: 18px;
       box-shadow: 0 -2px 20px rgba(15,23,42,0.2);
       border: 1px solid var(--border);
       padding: 12px;
@@ -350,16 +185,7 @@
       flex-direction: column;
       gap: 6px;
     }
-    .nearby-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #f8fafc;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-    }
+    .nearby-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); }
     .nearby-item-left { min-width: 0; flex: 1; }
     .nearby-item-name {
       font-weight: 700; font-size: 13px;
@@ -367,67 +193,23 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .nearby-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .dist-badge {
-      background: #e0f2fe; color: #0369a1;
-      font-weight: 800; font-size: 11.5px;
-      padding: 3px 8px; border-radius: 8px; white-space: nowrap;
-    }
+    .dist-badge { font-weight: 800; font-size: 11.5px; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
 
     /* BOTTOM NAV */
-    nav.bottom-nav {
-      height: var(--nav-h);
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px;
-      gap: 6px;
-      z-index: 1000;
-      flex-shrink: 0;
-    }
-    .nav-item {
-      border: none;
-      background: transparent;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    nav.bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 1000; flex-shrink: 0; }
+    .nav-item { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
     .nav-item .nav-ico { font-size: 19px; line-height: 1.1; }
-    .nav-item.active {
-      background: var(--primary-light);
-      color: var(--primary);
-    }
+    
 
     /* SHARED CONTAINERS & CARDS */
-    .container { padding: 12px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-      border: 1.5px solid var(--border);
-    }
-    .card.status-done { border-color: #6ee7b7; background: linear-gradient(to bottom, #ffffff, #f0fdf4); }
-    .card.status-partial { border-color: #fcd34d; background: linear-gradient(to bottom, #ffffff, #fffbeb); }
-    .card.status-pending { border-color: #fca5a5; }
+    .container { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; }
+    .card { padding: 14px; }
+    
+    
+    
 
     /* FILTER BAR */
-    .filter-box {
-      background: #fff;
-      border-radius: var(--radius);
-      padding: 11px;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .filter-box { padding: 11px; display: flex; flex-direction: column; gap: 8px; }
     .search-input {
       width: 100%;
       padding: 9px 12px;
@@ -461,33 +243,13 @@
       gap: 8px;
       padding: 2px 2px 0;
     }
-    .sites-count-badge {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--primary);
-    }
+    .sites-count-badge { font-size: 13px; font-weight: 800; }
     .view-switcher {
       display: flex;
       gap: 5px;
     }
-    .view-col-btn {
-      width: 34px;
-      height: 32px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .view-col-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
+    .view-col-btn { width: 34px; height: 32px; border-radius: 9px; border: 1.5px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; }
+    .view-col-btn.active { border-color: var(--primary); }
     .sites-grid {
       display: grid;
       gap: 8px;
@@ -521,19 +283,7 @@
     .site-compact-head:active {
       background: #f8fafc;
     }
-    .site-compact-cat {
-      position: relative;
-      overflow: visible;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-      background: var(--primary-light);
-    }
+    .site-compact-cat { position: relative; overflow: visible; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
     .site-compact-name {
       flex: 1;
       min-width: 0;
@@ -550,23 +300,11 @@
       gap: 5px;
       flex-shrink: 0;
     }
-    .site-compact-count {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #334155;
-      white-space: nowrap;
-    }
+    .site-compact-count { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .site-compact-count.done { background: var(--success-light); color: #065f46; }
     .site-compact-count.partial { background: var(--warn-light); color: #92400e; }
     .site-compact-count.pending { background: var(--danger-light); color: #991b1b; }
-    .site-compact-chev {
-      font-size: 11px;
-      color: var(--muted);
-      transition: transform 0.18s ease;
-    }
+    .site-compact-chev { font-size: 11px; transition: transform 0.18s ease; }
     .card.site-compact-card.expanded .site-compact-chev {
       transform: rotate(180deg);
     }
@@ -623,10 +361,7 @@
       padding: 10px 12px 12px;
       border-top: 1px solid var(--border);
     }
-    .card.site-compact-card.expanded {
-      grid-column: 1 / -1;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
-    }
+    .card.site-compact-card.expanded { grid-column: 1 / -1; }
     .card.site-compact-card.expanded .site-compact-head {
       flex-direction: row;
       text-align: left;
@@ -647,22 +382,8 @@
 
     /* ROUTE CARD DETAILS */
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .cat-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700;
-      background: var(--primary-light); color: var(--primary);
-    }
-    .inline-cat-box {
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-      border-radius: 12px;
-      padding: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
+    .cat-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .inline-cat-box { padding: 10px; display: none; flex-direction: column; gap: 8px; margin-top: 6px; }
     .inline-cat-box.open { display: flex; }
     .multi-cat-chips {
       display: flex;
@@ -670,34 +391,12 @@
       gap: 6px;
       align-items: center;
     }
-    .mcat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      user-select: none;
-    }
+    .mcat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.14s ease; user-select: none; }
     .mcat-chip.active {
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
       transform: translateY(-1px);
     }
-    .route-color-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .route-color-box { border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
     .site-compact-cat.multi {
       width: auto;
       min-width: 30px;
@@ -873,60 +572,28 @@
       opacity: 0;
       cursor: pointer;
     }
-    .cat-manage-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-    }
-    .alt-pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 4px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700;
-      background: #f1f5f9; color: #334155;
-    }
+    .cat-manage-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 11px; }
+    .alt-pill { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .status-pill {
       padding: 4px 10px; border-radius: 999px;
       font-size: 12px; font-weight: 800;
     }
-    .status-pill.done { background: var(--success-light); color: #065f46; }
-    .status-pill.partial { background: var(--warn-light); color: #92400e; }
-    .status-pill.pending { background: var(--danger-light); color: #991b1b; }
+    
+    
+    
 
     .site-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
     .site-loc { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
-    .site-desc {
-      font-size: 13px; color: #334155; background: #f8fafc;
-      padding: 7px 10px; border-radius: 10px; margin-bottom: 8px;
-      border-left: 3px solid var(--primary-mid);
-    }
+    .site-desc { font-size: 13px; padding: 7px 10px; border-radius: 10px; margin-bottom: 8px; }
 
     /* LINKS / VARIANTS */
     .links-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .link-row {
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-    }
-    .link-row.done { background: #ecfdf5; border-color: #a7f3d0; }
+    .link-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); }
+    
     .link-row-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .link-gpx-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      flex-wrap: wrap;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      font-size: 11.5px; font-weight: 700; color: #0f172a;
-    }
+    .link-gpx-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 700; }
     .link-row.done .link-gpx-bar {
       background: #eff6ff; border-color: #bfdbfe; color: #1e40af;
     }
@@ -935,14 +602,9 @@
       margin-right: 5px; vertical-align: middle; flex-shrink: 0;
     }
     .link-gpx-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-    .link-gpx-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid #cbd5e1; background: #fff; color: #334155;
-      border-radius: 7px; padding: 3px 7px; font-size: 11px; font-weight: 700;
-      cursor: pointer; line-height: 1.2;
-    }
+    .link-gpx-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.2; }
     .link-gpx-btn:active { background: #e2e8f0; }
-    .link-gpx-btn.del { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+    
     .link-check {
       width: 24px; height: 24px; border-radius: 50%;
       border: 2px solid #cbd5e1;
@@ -951,9 +613,7 @@
       font-size: 13px; font-weight: 900; color: transparent;
       cursor: pointer; flex-shrink: 0;
     }
-    .link-row.done .link-check {
-      background: var(--success); border-color: var(--success); color: #fff;
-    }
+    .link-row.done .link-check { color: #fff; }
     .link-main {
       flex: 1; min-width: 0; text-decoration: none; color: var(--text);
       font-weight: 700; font-size: 13.5px;
@@ -965,13 +625,8 @@
       border-radius: 8px; background: #fff; border: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .add-variant-btn {
-      width: 100%; margin-top: 6px; padding: 8px;
-      border-radius: 11px; border: 1.5px dashed #cbd5e1;
-      background: transparent; color: var(--muted);
-      font-weight: 700; font-size: 12.5px; cursor: pointer;
-    }
-    .add-variant-btn:active { background: #f1f5f9; }
+    .add-variant-btn { width: 100%; margin-top: 6px; padding: 8px; border: 1.5px dashed #cbd5e1; background: transparent; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    
 
     /* GPX BOX */
     .gpx-strip {
@@ -984,32 +639,17 @@
     /* COMMENTS */
     .comments-box { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
     .comments-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.4px; margin-bottom: 6px; }
-    .comment-item {
-      font-size: 12.5px; background: #f8fafc; padding: 6px 10px;
-      border-radius: 9px; margin-bottom: 5px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
+    .comment-item { font-size: 12.5px; padding: 6px 10px; border-radius: 9px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .comment-form { display: flex; gap: 6px; }
-    .comment-form input {
-      flex: 1; padding: 7px 11px; border-radius: 999px;
-      border: 1px solid var(--border); font-size: 13px; background: #f8fafc;
-    }
-    .comment-form button {
-      width: 32px; height: 32px; border-radius: 50%; border: none;
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer;
-    }
+    .comment-form input { flex: 1; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; }
+    .comment-form button { width: 32px; height: 32px; border-radius: 50%; border: none; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; }
 
     /* CARD FOOTER ACTIONS */
     .card-actions {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
     }
-    .act-btn {
-      padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f8fafc; font-weight: 700; font-size: 12.5px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
-      color: var(--text);
-    }
+    .act-btn { padding: 8px 6px; font-weight: 700; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
     .act-btn.del { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
     .act-btn:active { transform: scale(0.97); }
 
@@ -1017,21 +657,10 @@
     .backup-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
     .backup-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
     .backup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-secondary {
-      padding: 10px; border-radius: 11px; border: 1px solid var(--border);
-      background: #f8fafc; font-weight: 700; font-size: 13px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      color: var(--text);
-    }
-    .btn-primary {
-      padding: 11px 14px; border-radius: 11px; border: none;
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 13.5px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
+    .btn-secondary { padding: 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { padding: 11px 14px; border: none; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     details.import-details { margin-top: 10px; }
-    details.import-details summary {
-      font-weight: 800; font-size: 13px; color: var(--primary-mid); cursor: pointer; padding: 4px 0;
-    }
+    details.import-details summary { font-weight: 800; font-size: 13px; cursor: pointer; padding: 4px 0; }
     .import-area { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
     .import-area textarea {
       width: 100%; height: 90px; border-radius: 10px; border: 1px solid var(--border);
@@ -1047,33 +676,11 @@
       position: relative; width: 290px; height: 290px;
       display: flex; align-items: center; justify-content: center;
     }
-    .wheel-pointer {
-      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-      font-size: 28px; z-index: 10; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    }
-    #wheel-canvas { border-radius: 50%; box-shadow: 0 8px 24px rgba(15,23,42,0.18); }
-    .winner-banner {
-      width: 100%; background: linear-gradient(135deg, #064e3b, #047857);
-      color: #fff; border-radius: 14px; padding: 14px; text-align: center;
-      display: none;
-    }
-    .roulette-selector-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
-      padding: 9px 10px;
-      margin-bottom: 8px;
-    }
-    .roulette-selector-box summary {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--primary);
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .wheel-pointer { position: absolute; left: 50%; transform: translateX(-50%); z-index: 10; }
+    #wheel-canvas { border-radius: 50%; }
+    .winner-banner { width: 100%; color: #fff; text-align: center; display: none; }
+    .roulette-selector-box { border: 1px solid var(--border); padding: 9px 10px; margin-bottom: 8px; }
+    .roulette-selector-box summary { font-size: 12.5px; font-weight: 800; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
     .roulette-selector-box summary::-webkit-details-marker { display: none; }
     .roulette-checklist {
       max-height: 195px;
@@ -1094,23 +701,11 @@
       font-size: 12.5px;
       cursor: pointer;
     }
-    .r-check-item input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-    }
+    .r-check-item input[type="checkbox"] { width: 17px; height: 17px; flex-shrink: 0; }
 
     /* ITINERARY */
-    .itin-stop {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .itin-num {
-      width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
-      color: #fff; font-weight: 800; font-size: 12.5px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .itin-stop { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--border); }
+    .itin-num { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .count-pills {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -1133,15 +728,7 @@
       color: #fff;
       border-color: var(--primary);
     }
-    .proposal-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .proposal-card { border: 1.5px solid #cbd5e1; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
     .proposal-head {
       display: flex;
       align-items: center;
@@ -1149,51 +736,16 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    .proposal-badge {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    .ai-card {
-      border-color: #99f6e4;
-      background: linear-gradient(to bottom, #ffffff, #f0fdfa);
-    }
-    .ai-prompt-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 13.5px;
-      font-family: inherit;
-      background: #fff;
-      resize: vertical;
-      outline: none;
-    }
+    .proposal-badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    
+    .ai-prompt-box { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; font-size: 13.5px; font-family: inherit; resize: vertical; outline: none; }
     .ai-prompt-box:focus { border-color: var(--primary-mid); }
-    .ai-summary-box {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 12.5px;
-      color: #065f46;
-      line-height: 1.45;
-    }
+    .ai-summary-box { border: 1px solid #a7f3d0; border-radius: 11px; padding: 9px 11px; font-size: 12.5px; line-height: 1.45; }
 
     /* MODALS */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      z-index: 2000; display: none; align-items: flex-end; justify-content: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 2000; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      background: #fff; width: 100%; max-width: 600px; max-height: 92dvh;
-      border-radius: 22px 22px 0 0; padding: 16px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 11px;
-    }
+    .modal-sheet { width: 100%; max-width: 600px; max-height: 92dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
     @media (min-width: 640px) {
       .modal-backdrop { align-items: center; }
       .modal-sheet { border-radius: 20px; }
@@ -1201,7 +753,7 @@
     .modal-head { display: flex; align-items: center; justify-content: space-between; }
     .modal-head h2 { font-size: 17px; font-weight: 800; }
     .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .field label { font-size: 12px; font-weight: 800; color: #334155; }
+    .field label { font-size: 12px; font-weight: 800; }
     .field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea {
       padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
       font-size: 14px; background: #f8fafc;
@@ -1212,32 +764,9 @@
     .grid-2 > * { min-width: 0; max-width: 100%; }
 
     /* ROULETTE MAP PICKER SHEET */
-    .rmp-sheet {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      z-index: 845;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.24);
-      border: 2px solid var(--primary-mid);
-      padding: 12px;
-      max-height: 54%;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .rmp-sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 845; background: rgba(255, 255, 255, 0.99); border-radius: 18px; box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.24); padding: 12px; max-height: 54%; display: none; flex-direction: column; gap: 8px; }
     .rmp-sheet.open { display: flex; }
-    .rmp-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      background: #f1f5f9;
-      padding: 3px;
-      border-radius: 11px;
-    }
+    .rmp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 3px; border-radius: 11px; }
     .rmp-tab {
       border: none;
       background: transparent;
@@ -1248,28 +777,14 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .rmp-tab.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-    }
+    
     .rmp-radius-row {
       display: flex;
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
     }
-    .rmp-km-input {
-      width: 64px;
-      padding: 4px 7px;
-      border-radius: 8px;
-      border: 1.5px solid var(--primary-mid);
-      font-size: 12px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--text);
-      background: #fff;
-    }
+    .rmp-km-input { width: 64px; padding: 4px 7px; border-radius: 8px; border: 1.5px solid var(--primary-mid); font-size: 12px; font-weight: 800; text-align: center; }
     .rmp-preview-list {
       overflow-y: auto;
       max-height: 115px;
@@ -1331,13 +846,7 @@
       padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
       white-space: nowrap; margin-top: 2px;
     }
-    .search-target-pin {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #2563eb; border: 3px solid #fff;
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3), 0 4px 10px rgba(0,0,0,0.35);
-      color: #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
-    }
+    .search-target-pin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 
     /* ---- GOTA BLANCA (MEZCLA 2+5) DESDE EXPLORADOR ---- */
     .mendigo-drop-leaflet-icon {
@@ -1526,16 +1035,8 @@
     }
 
     /* TOAST */
-    .toast {
-      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; z-index: 3000;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-      white-space: nowrap;
-    }
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; }
     .toast.show { opacity: 1; }
-
 
     /* MULTI-DAY MANUAL ITINERARY & SAVED TRIPS */
     .multiday-card {
@@ -1600,15 +1101,7 @@
       gap: 6px;
       margin-bottom: 8px;
     }
-    .day-note-input {
-      flex: 1;
-      min-width: 160px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      background: #fff;
-    }
+    .day-note-input { flex: 1; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; background: #fff; }
     .move-btns {
       display: inline-flex;
       flex-direction: column;
@@ -1651,11 +1144,7 @@
       gap: 6px;
     }
 
-    .empty-state {
-      text-align: center; padding: 28px 16px;
-      background: #fff; border-radius: var(--radius);
-      border: 1.5px dashed #cbd5e1;
-    }
+    .empty-state { text-align: center; padding: 28px 16px; }
     .empty-state h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
     .empty-state p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
@@ -1793,9 +1282,7 @@
     /* CABECERA BLANCA EDITORIAL CON TRAZO #0F452B */
     header {
       height: var(--header-h);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.975);
       color: var(--text);
       padding: 8px 14px;
       border-bottom: 1px solid var(--border);
@@ -1868,9 +1355,7 @@
     /* BARRA INFERIOR MINIMALISTA CON ICONOS DE LÍNEA */
     nav.bottom-nav {
       height: var(--nav-h);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.975);
       border-top: 1px solid var(--border);
       box-shadow: 0 -2px 16px rgba(18, 28, 22, 0.04);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -1901,9 +1386,7 @@
 
     /* BUSCADOR, PÍLDORAS FLOTANTES Y CONTROLES DEL MAPA */
     .map-search-bar {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.975);
       border: 1px solid rgba(15, 69, 43, 0.12);
       border-radius: 15px;
       box-shadow: var(--shadow-md);
@@ -1935,9 +1418,7 @@
     .search-result-item:active { background: var(--primary-light); }
 
     .map-pill-btn {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.975);
       border: 1px solid rgba(15, 69, 43, 0.12);
       color: var(--text);
       font-weight: 700;
@@ -1953,9 +1434,7 @@
     .map-filter-panel,
     .nearby-sheet,
     .rmp-sheet {
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.99);
       border-color: var(--border);
       border-radius: 20px;
       box-shadow: var(--shadow-lg);
@@ -2278,9 +1757,7 @@
 
     /* MODALES, TOAST Y ESTADOS VACÍOS */
     .modal-backdrop {
-      background: rgba(18, 28, 22, 0.44);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(18, 28, 22, 0.52);
     }
     .modal-sheet {
       background: #ffffff;
@@ -2360,9 +1837,8 @@
       right: 10px;
       bottom: 10px;
       z-index: 840;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.99);
+border-radius: 18px;
       box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.22);
       border: 1.5px solid var(--primary-border, #c8d9d0);
       padding: 11px 12px;
@@ -2682,13 +2158,28 @@
     #view-itinerary .card {
       overflow-x: hidden;
     }
-  </style>
+  
+    .cat-emoji-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+</style>
 </head>
 <body>
 
+  <!-- Símbolo SVG compartido del logo MendiGo -->
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="mendigo-logo-symbol" viewBox="0 0 704 367"><path fill-rule="evenodd" d="M149.5,212.0Q148.0,211.0 144.5,212.0Q141.0,213.0 136.5,217.5Q132.0,222.0 126.5,230.0Q121.0,238.0 114.5,242.0Q108.0,246.0 102.0,251.5Q96.0,257.0 87.5,261.5Q79.0,266.0 79.0,262.5Q79.0,259.0 82.5,254.0Q86.0,249.0 85.5,246.0Q85.0,243.0 82.0,243.0Q79.0,243.0 76.0,246.0Q73.0,249.0 70.0,258.5Q67.0,268.0 65.0,270.0Q63.0,272.0 54.0,276.0Q45.0,280.0 30.5,290.5Q16.0,301.0 13.5,303.5Q11.0,306.0 11.0,308.0Q11.0,310.0 13.5,311.5Q16.0,313.0 33.5,300.5Q51.0,288.0 68.0,281.0Q85.0,274.0 94.0,269.0Q103.0,264.0 117.0,253.0Q131.0,242.0 135.0,235.5Q139.0,229.0 144.5,224.5Q150.0,220.0 150.5,216.5Q151.0,213.0 149.5,212.0Z M689.5,109.0Q687.0,107.0 676.0,108.0Q665.0,109.0 651.5,114.0Q638.0,119.0 617.0,128.5Q596.0,138.0 590.5,136.0Q585.0,134.0 577.5,135.0Q570.0,136.0 563.0,135.5Q556.0,135.0 541.5,131.0Q527.0,127.0 519.5,128.0Q512.0,129.0 505.0,123.5Q498.0,118.0 486.0,110.5Q474.0,103.0 446.0,90.5Q418.0,78.0 412.0,72.0Q406.0,66.0 394.0,57.0Q382.0,48.0 379.5,42.0Q377.0,36.0 372.0,32.0Q367.0,28.0 360.5,20.5Q354.0,13.0 349.0,12.5Q344.0,12.0 340.5,14.0Q337.0,16.0 331.5,16.0Q326.0,16.0 322.0,19.0Q318.0,22.0 311.5,33.5Q305.0,45.0 300.5,49.5Q296.0,54.0 285.0,59.0Q274.0,64.0 257.5,74.5Q241.0,85.0 226.5,92.0Q212.0,99.0 208.5,101.5Q205.0,104.0 199.5,110.5Q194.0,117.0 189.0,118.5Q184.0,120.0 170.0,127.5Q156.0,135.0 147.0,144.5Q138.0,154.0 133.5,161.5Q129.0,169.0 120.0,177.0Q111.0,185.0 108.5,189.5Q106.0,194.0 98.5,194.0Q91.0,194.0 83.0,197.5Q75.0,201.0 67.0,200.5Q59.0,200.0 42.0,212.0Q25.0,224.0 18.5,227.0Q12.0,230.0 11.5,233.0Q11.0,236.0 12.0,237.0Q13.0,238.0 16.0,238.0Q19.0,238.0 28.0,233.0Q37.0,228.0 50.0,218.5Q63.0,209.0 69.5,210.0Q76.0,211.0 82.0,208.0Q88.0,205.0 89.5,205.5Q91.0,206.0 86.0,209.0Q81.0,212.0 68.5,226.5Q56.0,241.0 43.5,249.5Q31.0,258.0 21.0,267.5Q11.0,277.0 11.0,279.5Q11.0,282.0 12.0,283.0Q13.0,284.0 15.5,284.0Q18.0,284.0 28.0,274.5Q38.0,265.0 52.5,255.0Q67.0,245.0 77.5,232.0Q88.0,219.0 97.0,214.0Q106.0,209.0 126.5,194.5Q147.0,180.0 151.0,174.5Q155.0,169.0 158.0,158.5Q161.0,148.0 164.0,143.5Q167.0,139.0 183.5,132.0Q200.0,125.0 207.5,117.0Q215.0,109.0 229.0,102.0Q243.0,95.0 250.0,90.5Q257.0,86.0 258.5,86.0Q260.0,86.0 260.0,89.5Q260.0,93.0 263.0,93.5Q266.0,94.0 279.0,85.0Q292.0,76.0 293.0,77.0Q294.0,78.0 292.0,82.0Q290.0,86.0 283.5,95.5Q277.0,105.0 278.5,107.5Q280.0,110.0 282.0,110.0Q284.0,110.0 291.5,100.0Q299.0,90.0 303.5,76.5Q308.0,63.0 311.5,65.0Q315.0,67.0 314.5,77.0Q314.0,87.0 310.5,97.5Q307.0,108.0 306.5,116.5Q306.0,125.0 308.5,131.0Q311.0,137.0 313.5,139.5Q316.0,142.0 305.0,148.5Q294.0,155.0 291.0,160.0Q288.0,165.0 285.0,168.0Q282.0,171.0 272.0,177.0Q262.0,183.0 258.5,188.5Q255.0,194.0 251.0,197.5Q247.0,201.0 246.0,204.0Q245.0,207.0 238.0,209.5Q231.0,212.0 223.5,216.5Q216.0,221.0 205.0,223.5Q194.0,226.0 191.5,228.0Q189.0,230.0 186.5,236.0Q184.0,242.0 182.0,244.0Q180.0,246.0 176.0,248.0Q172.0,250.0 165.5,256.5Q159.0,263.0 154.5,265.0Q150.0,267.0 145.0,272.0Q140.0,277.0 133.5,281.0Q127.0,285.0 118.5,288.5Q110.0,292.0 103.0,301.0Q96.0,310.0 93.0,311.5Q90.0,313.0 83.5,313.5Q77.0,314.0 66.0,318.5Q55.0,323.0 40.0,332.0Q25.0,341.0 19.0,343.5Q13.0,346.0 12.0,347.0Q11.0,348.0 11.0,350.5Q11.0,353.0 12.0,354.0Q13.0,355.0 15.5,355.0Q18.0,355.0 21.5,353.5Q25.0,352.0 41.0,342.5Q57.0,333.0 67.0,328.5Q77.0,324.0 87.5,322.5Q98.0,321.0 109.0,317.0Q120.0,313.0 130.5,313.0Q141.0,313.0 145.5,312.0Q150.0,311.0 167.5,302.5Q185.0,294.0 197.5,293.5Q210.0,293.0 217.5,290.0Q225.0,287.0 235.5,287.0Q246.0,287.0 258.5,282.5Q271.0,278.0 282.0,276.5Q293.0,275.0 297.0,273.5Q301.0,272.0 302.0,270.5Q303.0,269.0 303.5,260.0Q304.0,251.0 303.0,249.0Q302.0,247.0 296.0,243.5Q290.0,240.0 289.0,237.5Q288.0,235.0 284.5,232.0Q281.0,229.0 280.5,223.5Q280.0,218.0 271.0,212.0Q262.0,206.0 261.0,204.0Q260.0,202.0 266.5,194.5Q273.0,187.0 283.5,180.5Q294.0,174.0 298.5,167.5Q303.0,161.0 313.5,155.5Q324.0,150.0 326.5,147.0Q329.0,144.0 328.0,140.5Q327.0,137.0 322.5,133.5Q318.0,130.0 317.0,127.5Q316.0,125.0 316.0,119.0Q316.0,113.0 320.0,100.5Q324.0,88.0 324.0,76.0Q324.0,64.0 323.0,62.0Q322.0,60.0 317.5,56.5Q313.0,53.0 323.0,48.0Q333.0,43.0 335.5,39.5Q338.0,36.0 338.0,34.0Q338.0,32.0 336.5,29.5Q335.0,27.0 342.0,24.5Q349.0,22.0 351.5,25.5Q354.0,29.0 361.5,35.5Q369.0,42.0 371.0,47.5Q373.0,53.0 375.0,55.0Q377.0,57.0 384.0,61.5Q391.0,66.0 401.5,76.0Q412.0,86.0 424.5,91.0Q437.0,96.0 457.0,106.0Q477.0,116.0 490.5,126.0Q504.0,136.0 521.0,147.0Q538.0,158.0 558.5,174.5Q579.0,191.0 604.5,203.5Q630.0,216.0 643.5,229.5Q657.0,243.0 672.0,253.5Q687.0,264.0 689.5,262.5Q692.0,261.0 692.0,259.0Q692.0,257.0 677.0,245.5Q662.0,234.0 649.5,221.5Q637.0,209.0 628.5,204.0Q620.0,199.0 605.0,192.5Q590.0,186.0 558.0,162.0Q526.0,138.0 527.0,137.5Q528.0,137.0 542.5,141.0Q557.0,145.0 571.0,144.5Q585.0,144.0 588.5,145.5Q592.0,147.0 596.5,147.0Q601.0,147.0 631.5,133.5Q662.0,120.0 668.0,118.5Q674.0,117.0 681.5,117.0Q689.0,117.0 690.5,115.5Q692.0,114.0 692.0,112.5Q692.0,111.0 689.5,109.0Z M293.5,259.0Q293.0,264.0 291.5,265.0Q290.0,266.0 281.0,267.0Q272.0,268.0 258.5,272.5Q245.0,277.0 235.0,277.0Q225.0,277.0 216.0,280.5Q207.0,284.0 194.5,284.5Q182.0,285.0 162.5,294.0Q143.0,303.0 128.5,303.0Q114.0,303.0 116.5,300.5Q119.0,298.0 124.0,296.5Q129.0,295.0 139.0,289.0Q149.0,283.0 152.5,279.0Q156.0,275.0 161.0,272.5Q166.0,270.0 172.0,264.0Q178.0,258.0 183.0,255.5Q188.0,253.0 193.5,244.0Q199.0,235.0 209.5,232.5Q220.0,230.0 236.5,221.5Q253.0,213.0 254.5,213.0Q256.0,213.0 263.5,218.0Q271.0,223.0 271.0,227.5Q271.0,232.0 275.5,236.5Q280.0,241.0 281.5,245.0Q283.0,249.0 288.5,251.5Q294.0,254.0 293.5,259.0Z M146.5,161.5Q147.0,163.0 143.5,167.5Q140.0,172.0 139.5,171.5Q139.0,171.0 142.5,165.5Q146.0,160.0 146.5,161.5Z M326.5,32.0Q328.0,34.0 325.0,35.5Q322.0,37.0 321.5,36.0Q321.0,35.0 323.0,32.5Q325.0,30.0 326.5,32.0Z"/></symbol></defs></svg>
+
   <!-- PANTALLA DE APERTURA (ESTILO LOGO #0F452B, SOLO CSS) -->
   <div class="launch-splash" aria-hidden="true">
-    <div class="launch-splash-logo"><svg role="img" aria-label="MendiGo" viewBox="0 0 704 367" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M149.5,212.0Q148.0,211.0 144.5,212.0Q141.0,213.0 136.5,217.5Q132.0,222.0 126.5,230.0Q121.0,238.0 114.5,242.0Q108.0,246.0 102.0,251.5Q96.0,257.0 87.5,261.5Q79.0,266.0 79.0,262.5Q79.0,259.0 82.5,254.0Q86.0,249.0 85.5,246.0Q85.0,243.0 82.0,243.0Q79.0,243.0 76.0,246.0Q73.0,249.0 70.0,258.5Q67.0,268.0 65.0,270.0Q63.0,272.0 54.0,276.0Q45.0,280.0 30.5,290.5Q16.0,301.0 13.5,303.5Q11.0,306.0 11.0,308.0Q11.0,310.0 13.5,311.5Q16.0,313.0 33.5,300.5Q51.0,288.0 68.0,281.0Q85.0,274.0 94.0,269.0Q103.0,264.0 117.0,253.0Q131.0,242.0 135.0,235.5Q139.0,229.0 144.5,224.5Q150.0,220.0 150.5,216.5Q151.0,213.0 149.5,212.0Z M689.5,109.0Q687.0,107.0 676.0,108.0Q665.0,109.0 651.5,114.0Q638.0,119.0 617.0,128.5Q596.0,138.0 590.5,136.0Q585.0,134.0 577.5,135.0Q570.0,136.0 563.0,135.5Q556.0,135.0 541.5,131.0Q527.0,127.0 519.5,128.0Q512.0,129.0 505.0,123.5Q498.0,118.0 486.0,110.5Q474.0,103.0 446.0,90.5Q418.0,78.0 412.0,72.0Q406.0,66.0 394.0,57.0Q382.0,48.0 379.5,42.0Q377.0,36.0 372.0,32.0Q367.0,28.0 360.5,20.5Q354.0,13.0 349.0,12.5Q344.0,12.0 340.5,14.0Q337.0,16.0 331.5,16.0Q326.0,16.0 322.0,19.0Q318.0,22.0 311.5,33.5Q305.0,45.0 300.5,49.5Q296.0,54.0 285.0,59.0Q274.0,64.0 257.5,74.5Q241.0,85.0 226.5,92.0Q212.0,99.0 208.5,101.5Q205.0,104.0 199.5,110.5Q194.0,117.0 189.0,118.5Q184.0,120.0 170.0,127.5Q156.0,135.0 147.0,144.5Q138.0,154.0 133.5,161.5Q129.0,169.0 120.0,177.0Q111.0,185.0 108.5,189.5Q106.0,194.0 98.5,194.0Q91.0,194.0 83.0,197.5Q75.0,201.0 67.0,200.5Q59.0,200.0 42.0,212.0Q25.0,224.0 18.5,227.0Q12.0,230.0 11.5,233.0Q11.0,236.0 12.0,237.0Q13.0,238.0 16.0,238.0Q19.0,238.0 28.0,233.0Q37.0,228.0 50.0,218.5Q63.0,209.0 69.5,210.0Q76.0,211.0 82.0,208.0Q88.0,205.0 89.5,205.5Q91.0,206.0 86.0,209.0Q81.0,212.0 68.5,226.5Q56.0,241.0 43.5,249.5Q31.0,258.0 21.0,267.5Q11.0,277.0 11.0,279.5Q11.0,282.0 12.0,283.0Q13.0,284.0 15.5,284.0Q18.0,284.0 28.0,274.5Q38.0,265.0 52.5,255.0Q67.0,245.0 77.5,232.0Q88.0,219.0 97.0,214.0Q106.0,209.0 126.5,194.5Q147.0,180.0 151.0,174.5Q155.0,169.0 158.0,158.5Q161.0,148.0 164.0,143.5Q167.0,139.0 183.5,132.0Q200.0,125.0 207.5,117.0Q215.0,109.0 229.0,102.0Q243.0,95.0 250.0,90.5Q257.0,86.0 258.5,86.0Q260.0,86.0 260.0,89.5Q260.0,93.0 263.0,93.5Q266.0,94.0 279.0,85.0Q292.0,76.0 293.0,77.0Q294.0,78.0 292.0,82.0Q290.0,86.0 283.5,95.5Q277.0,105.0 278.5,107.5Q280.0,110.0 282.0,110.0Q284.0,110.0 291.5,100.0Q299.0,90.0 303.5,76.5Q308.0,63.0 311.5,65.0Q315.0,67.0 314.5,77.0Q314.0,87.0 310.5,97.5Q307.0,108.0 306.5,116.5Q306.0,125.0 308.5,131.0Q311.0,137.0 313.5,139.5Q316.0,142.0 305.0,148.5Q294.0,155.0 291.0,160.0Q288.0,165.0 285.0,168.0Q282.0,171.0 272.0,177.0Q262.0,183.0 258.5,188.5Q255.0,194.0 251.0,197.5Q247.0,201.0 246.0,204.0Q245.0,207.0 238.0,209.5Q231.0,212.0 223.5,216.5Q216.0,221.0 205.0,223.5Q194.0,226.0 191.5,228.0Q189.0,230.0 186.5,236.0Q184.0,242.0 182.0,244.0Q180.0,246.0 176.0,248.0Q172.0,250.0 165.5,256.5Q159.0,263.0 154.5,265.0Q150.0,267.0 145.0,272.0Q140.0,277.0 133.5,281.0Q127.0,285.0 118.5,288.5Q110.0,292.0 103.0,301.0Q96.0,310.0 93.0,311.5Q90.0,313.0 83.5,313.5Q77.0,314.0 66.0,318.5Q55.0,323.0 40.0,332.0Q25.0,341.0 19.0,343.5Q13.0,346.0 12.0,347.0Q11.0,348.0 11.0,350.5Q11.0,353.0 12.0,354.0Q13.0,355.0 15.5,355.0Q18.0,355.0 21.5,353.5Q25.0,352.0 41.0,342.5Q57.0,333.0 67.0,328.5Q77.0,324.0 87.5,322.5Q98.0,321.0 109.0,317.0Q120.0,313.0 130.5,313.0Q141.0,313.0 145.5,312.0Q150.0,311.0 167.5,302.5Q185.0,294.0 197.5,293.5Q210.0,293.0 217.5,290.0Q225.0,287.0 235.5,287.0Q246.0,287.0 258.5,282.5Q271.0,278.0 282.0,276.5Q293.0,275.0 297.0,273.5Q301.0,272.0 302.0,270.5Q303.0,269.0 303.5,260.0Q304.0,251.0 303.0,249.0Q302.0,247.0 296.0,243.5Q290.0,240.0 289.0,237.5Q288.0,235.0 284.5,232.0Q281.0,229.0 280.5,223.5Q280.0,218.0 271.0,212.0Q262.0,206.0 261.0,204.0Q260.0,202.0 266.5,194.5Q273.0,187.0 283.5,180.5Q294.0,174.0 298.5,167.5Q303.0,161.0 313.5,155.5Q324.0,150.0 326.5,147.0Q329.0,144.0 328.0,140.5Q327.0,137.0 322.5,133.5Q318.0,130.0 317.0,127.5Q316.0,125.0 316.0,119.0Q316.0,113.0 320.0,100.5Q324.0,88.0 324.0,76.0Q324.0,64.0 323.0,62.0Q322.0,60.0 317.5,56.5Q313.0,53.0 323.0,48.0Q333.0,43.0 335.5,39.5Q338.0,36.0 338.0,34.0Q338.0,32.0 336.5,29.5Q335.0,27.0 342.0,24.5Q349.0,22.0 351.5,25.5Q354.0,29.0 361.5,35.5Q369.0,42.0 371.0,47.5Q373.0,53.0 375.0,55.0Q377.0,57.0 384.0,61.5Q391.0,66.0 401.5,76.0Q412.0,86.0 424.5,91.0Q437.0,96.0 457.0,106.0Q477.0,116.0 490.5,126.0Q504.0,136.0 521.0,147.0Q538.0,158.0 558.5,174.5Q579.0,191.0 604.5,203.5Q630.0,216.0 643.5,229.5Q657.0,243.0 672.0,253.5Q687.0,264.0 689.5,262.5Q692.0,261.0 692.0,259.0Q692.0,257.0 677.0,245.5Q662.0,234.0 649.5,221.5Q637.0,209.0 628.5,204.0Q620.0,199.0 605.0,192.5Q590.0,186.0 558.0,162.0Q526.0,138.0 527.0,137.5Q528.0,137.0 542.5,141.0Q557.0,145.0 571.0,144.5Q585.0,144.0 588.5,145.5Q592.0,147.0 596.5,147.0Q601.0,147.0 631.5,133.5Q662.0,120.0 668.0,118.5Q674.0,117.0 681.5,117.0Q689.0,117.0 690.5,115.5Q692.0,114.0 692.0,112.5Q692.0,111.0 689.5,109.0Z M293.5,259.0Q293.0,264.0 291.5,265.0Q290.0,266.0 281.0,267.0Q272.0,268.0 258.5,272.5Q245.0,277.0 235.0,277.0Q225.0,277.0 216.0,280.5Q207.0,284.0 194.5,284.5Q182.0,285.0 162.5,294.0Q143.0,303.0 128.5,303.0Q114.0,303.0 116.5,300.5Q119.0,298.0 124.0,296.5Q129.0,295.0 139.0,289.0Q149.0,283.0 152.5,279.0Q156.0,275.0 161.0,272.5Q166.0,270.0 172.0,264.0Q178.0,258.0 183.0,255.5Q188.0,253.0 193.5,244.0Q199.0,235.0 209.5,232.5Q220.0,230.0 236.5,221.5Q253.0,213.0 254.5,213.0Q256.0,213.0 263.5,218.0Q271.0,223.0 271.0,227.5Q271.0,232.0 275.5,236.5Q280.0,241.0 281.5,245.0Q283.0,249.0 288.5,251.5Q294.0,254.0 293.5,259.0Z M146.5,161.5Q147.0,163.0 143.5,167.5Q140.0,172.0 139.5,171.5Q139.0,171.0 142.5,165.5Q146.0,160.0 146.5,161.5Z M326.5,32.0Q328.0,34.0 325.0,35.5Q322.0,37.0 321.5,36.0Q321.0,35.0 323.0,32.5Q325.0,30.0 326.5,32.0Z"/></svg></div>
+    <div class="launch-splash-logo"><svg role="img" aria-label="MendiGo" viewBox="0 0 704 367" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><use href="#mendigo-logo-symbol"/></svg></div>
     <div class="launch-splash-title">MendiGo</div>
     <div class="launch-splash-sub">Planificador de rutas</div>
     <div class="launch-splash-bar"></div>
@@ -2697,7 +2188,7 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
-      <div class="brand-logo"><svg aria-hidden="true" viewBox="0 0 704 367" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M149.5,212.0Q148.0,211.0 144.5,212.0Q141.0,213.0 136.5,217.5Q132.0,222.0 126.5,230.0Q121.0,238.0 114.5,242.0Q108.0,246.0 102.0,251.5Q96.0,257.0 87.5,261.5Q79.0,266.0 79.0,262.5Q79.0,259.0 82.5,254.0Q86.0,249.0 85.5,246.0Q85.0,243.0 82.0,243.0Q79.0,243.0 76.0,246.0Q73.0,249.0 70.0,258.5Q67.0,268.0 65.0,270.0Q63.0,272.0 54.0,276.0Q45.0,280.0 30.5,290.5Q16.0,301.0 13.5,303.5Q11.0,306.0 11.0,308.0Q11.0,310.0 13.5,311.5Q16.0,313.0 33.5,300.5Q51.0,288.0 68.0,281.0Q85.0,274.0 94.0,269.0Q103.0,264.0 117.0,253.0Q131.0,242.0 135.0,235.5Q139.0,229.0 144.5,224.5Q150.0,220.0 150.5,216.5Q151.0,213.0 149.5,212.0Z M689.5,109.0Q687.0,107.0 676.0,108.0Q665.0,109.0 651.5,114.0Q638.0,119.0 617.0,128.5Q596.0,138.0 590.5,136.0Q585.0,134.0 577.5,135.0Q570.0,136.0 563.0,135.5Q556.0,135.0 541.5,131.0Q527.0,127.0 519.5,128.0Q512.0,129.0 505.0,123.5Q498.0,118.0 486.0,110.5Q474.0,103.0 446.0,90.5Q418.0,78.0 412.0,72.0Q406.0,66.0 394.0,57.0Q382.0,48.0 379.5,42.0Q377.0,36.0 372.0,32.0Q367.0,28.0 360.5,20.5Q354.0,13.0 349.0,12.5Q344.0,12.0 340.5,14.0Q337.0,16.0 331.5,16.0Q326.0,16.0 322.0,19.0Q318.0,22.0 311.5,33.5Q305.0,45.0 300.5,49.5Q296.0,54.0 285.0,59.0Q274.0,64.0 257.5,74.5Q241.0,85.0 226.5,92.0Q212.0,99.0 208.5,101.5Q205.0,104.0 199.5,110.5Q194.0,117.0 189.0,118.5Q184.0,120.0 170.0,127.5Q156.0,135.0 147.0,144.5Q138.0,154.0 133.5,161.5Q129.0,169.0 120.0,177.0Q111.0,185.0 108.5,189.5Q106.0,194.0 98.5,194.0Q91.0,194.0 83.0,197.5Q75.0,201.0 67.0,200.5Q59.0,200.0 42.0,212.0Q25.0,224.0 18.5,227.0Q12.0,230.0 11.5,233.0Q11.0,236.0 12.0,237.0Q13.0,238.0 16.0,238.0Q19.0,238.0 28.0,233.0Q37.0,228.0 50.0,218.5Q63.0,209.0 69.5,210.0Q76.0,211.0 82.0,208.0Q88.0,205.0 89.5,205.5Q91.0,206.0 86.0,209.0Q81.0,212.0 68.5,226.5Q56.0,241.0 43.5,249.5Q31.0,258.0 21.0,267.5Q11.0,277.0 11.0,279.5Q11.0,282.0 12.0,283.0Q13.0,284.0 15.5,284.0Q18.0,284.0 28.0,274.5Q38.0,265.0 52.5,255.0Q67.0,245.0 77.5,232.0Q88.0,219.0 97.0,214.0Q106.0,209.0 126.5,194.5Q147.0,180.0 151.0,174.5Q155.0,169.0 158.0,158.5Q161.0,148.0 164.0,143.5Q167.0,139.0 183.5,132.0Q200.0,125.0 207.5,117.0Q215.0,109.0 229.0,102.0Q243.0,95.0 250.0,90.5Q257.0,86.0 258.5,86.0Q260.0,86.0 260.0,89.5Q260.0,93.0 263.0,93.5Q266.0,94.0 279.0,85.0Q292.0,76.0 293.0,77.0Q294.0,78.0 292.0,82.0Q290.0,86.0 283.5,95.5Q277.0,105.0 278.5,107.5Q280.0,110.0 282.0,110.0Q284.0,110.0 291.5,100.0Q299.0,90.0 303.5,76.5Q308.0,63.0 311.5,65.0Q315.0,67.0 314.5,77.0Q314.0,87.0 310.5,97.5Q307.0,108.0 306.5,116.5Q306.0,125.0 308.5,131.0Q311.0,137.0 313.5,139.5Q316.0,142.0 305.0,148.5Q294.0,155.0 291.0,160.0Q288.0,165.0 285.0,168.0Q282.0,171.0 272.0,177.0Q262.0,183.0 258.5,188.5Q255.0,194.0 251.0,197.5Q247.0,201.0 246.0,204.0Q245.0,207.0 238.0,209.5Q231.0,212.0 223.5,216.5Q216.0,221.0 205.0,223.5Q194.0,226.0 191.5,228.0Q189.0,230.0 186.5,236.0Q184.0,242.0 182.0,244.0Q180.0,246.0 176.0,248.0Q172.0,250.0 165.5,256.5Q159.0,263.0 154.5,265.0Q150.0,267.0 145.0,272.0Q140.0,277.0 133.5,281.0Q127.0,285.0 118.5,288.5Q110.0,292.0 103.0,301.0Q96.0,310.0 93.0,311.5Q90.0,313.0 83.5,313.5Q77.0,314.0 66.0,318.5Q55.0,323.0 40.0,332.0Q25.0,341.0 19.0,343.5Q13.0,346.0 12.0,347.0Q11.0,348.0 11.0,350.5Q11.0,353.0 12.0,354.0Q13.0,355.0 15.5,355.0Q18.0,355.0 21.5,353.5Q25.0,352.0 41.0,342.5Q57.0,333.0 67.0,328.5Q77.0,324.0 87.5,322.5Q98.0,321.0 109.0,317.0Q120.0,313.0 130.5,313.0Q141.0,313.0 145.5,312.0Q150.0,311.0 167.5,302.5Q185.0,294.0 197.5,293.5Q210.0,293.0 217.5,290.0Q225.0,287.0 235.5,287.0Q246.0,287.0 258.5,282.5Q271.0,278.0 282.0,276.5Q293.0,275.0 297.0,273.5Q301.0,272.0 302.0,270.5Q303.0,269.0 303.5,260.0Q304.0,251.0 303.0,249.0Q302.0,247.0 296.0,243.5Q290.0,240.0 289.0,237.5Q288.0,235.0 284.5,232.0Q281.0,229.0 280.5,223.5Q280.0,218.0 271.0,212.0Q262.0,206.0 261.0,204.0Q260.0,202.0 266.5,194.5Q273.0,187.0 283.5,180.5Q294.0,174.0 298.5,167.5Q303.0,161.0 313.5,155.5Q324.0,150.0 326.5,147.0Q329.0,144.0 328.0,140.5Q327.0,137.0 322.5,133.5Q318.0,130.0 317.0,127.5Q316.0,125.0 316.0,119.0Q316.0,113.0 320.0,100.5Q324.0,88.0 324.0,76.0Q324.0,64.0 323.0,62.0Q322.0,60.0 317.5,56.5Q313.0,53.0 323.0,48.0Q333.0,43.0 335.5,39.5Q338.0,36.0 338.0,34.0Q338.0,32.0 336.5,29.5Q335.0,27.0 342.0,24.5Q349.0,22.0 351.5,25.5Q354.0,29.0 361.5,35.5Q369.0,42.0 371.0,47.5Q373.0,53.0 375.0,55.0Q377.0,57.0 384.0,61.5Q391.0,66.0 401.5,76.0Q412.0,86.0 424.5,91.0Q437.0,96.0 457.0,106.0Q477.0,116.0 490.5,126.0Q504.0,136.0 521.0,147.0Q538.0,158.0 558.5,174.5Q579.0,191.0 604.5,203.5Q630.0,216.0 643.5,229.5Q657.0,243.0 672.0,253.5Q687.0,264.0 689.5,262.5Q692.0,261.0 692.0,259.0Q692.0,257.0 677.0,245.5Q662.0,234.0 649.5,221.5Q637.0,209.0 628.5,204.0Q620.0,199.0 605.0,192.5Q590.0,186.0 558.0,162.0Q526.0,138.0 527.0,137.5Q528.0,137.0 542.5,141.0Q557.0,145.0 571.0,144.5Q585.0,144.0 588.5,145.5Q592.0,147.0 596.5,147.0Q601.0,147.0 631.5,133.5Q662.0,120.0 668.0,118.5Q674.0,117.0 681.5,117.0Q689.0,117.0 690.5,115.5Q692.0,114.0 692.0,112.5Q692.0,111.0 689.5,109.0Z M293.5,259.0Q293.0,264.0 291.5,265.0Q290.0,266.0 281.0,267.0Q272.0,268.0 258.5,272.5Q245.0,277.0 235.0,277.0Q225.0,277.0 216.0,280.5Q207.0,284.0 194.5,284.5Q182.0,285.0 162.5,294.0Q143.0,303.0 128.5,303.0Q114.0,303.0 116.5,300.5Q119.0,298.0 124.0,296.5Q129.0,295.0 139.0,289.0Q149.0,283.0 152.5,279.0Q156.0,275.0 161.0,272.5Q166.0,270.0 172.0,264.0Q178.0,258.0 183.0,255.5Q188.0,253.0 193.5,244.0Q199.0,235.0 209.5,232.5Q220.0,230.0 236.5,221.5Q253.0,213.0 254.5,213.0Q256.0,213.0 263.5,218.0Q271.0,223.0 271.0,227.5Q271.0,232.0 275.5,236.5Q280.0,241.0 281.5,245.0Q283.0,249.0 288.5,251.5Q294.0,254.0 293.5,259.0Z M146.5,161.5Q147.0,163.0 143.5,167.5Q140.0,172.0 139.5,171.5Q139.0,171.0 142.5,165.5Q146.0,160.0 146.5,161.5Z M326.5,32.0Q328.0,34.0 325.0,35.5Q322.0,37.0 321.5,36.0Q321.0,35.0 323.0,32.5Q325.0,30.0 326.5,32.0Z"/></svg></div>
+      <div class="brand-logo"><svg aria-hidden="true" viewBox="0 0 704 367" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><use href="#mendigo-logo-symbol"/></svg></div>
       <div class="brand-info">
         <div class="brand-title-row">
           <span class="brand-title">MendiGo</span>
@@ -2947,7 +2438,7 @@
       <div class="container">
         <!-- Search & Filters -->
         <div class="filter-box">
-          <input type="text" class="search-input" id="sites-search" placeholder="Filtrar por nombre, pueblo, categoría o nota..." oninput="renderSites()" />
+          <input type="text" class="search-input" id="sites-search" placeholder="Filtrar por nombre, pueblo, categoría o nota..." oninput="debouncedRenderSites()" />
           <div class="chips-row" id="status-chips">
             <button type="button" class="chip active" data-status="all" onclick="setStatusFilter('all')">Todos</button>
             <button type="button" class="chip" data-status="pending" onclick="setStatusFilter('pending')"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;flex-shrink:0;"></span> Pendientes</button>
@@ -3312,7 +2803,8 @@
             <button type="button" class="radius-pill" onclick="toggleInlineCategoryCreator(false)">✕</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <input type="text" id="ic-emoji" value="chincheta" maxlength="8" style="width:48px; text-align:center; font-size:17px; padding:6px; border-radius:9px; border:1px solid var(--border); background:#fff;" title="Emoji" oninput="syncInlineEmojiHighlight(this.value)" />
+            <span class="cat-emoji-preview" id="ic-emoji-preview" title="Vista previa del icono"></span>
+            <input type="text" id="ic-emoji" value="chincheta" maxlength="40" style="width:98px; text-align:center; font-size:12.5px; padding:6px 8px; border-radius:9px; border:1px solid var(--border); background:#fff;" title="ID de icono o emoji" oninput="syncInlineEmojiHighlight(this.value)" />
             <input type="text" id="ic-name" placeholder="Nombre (ej. Mirador, Ibón, Pájaros, Vivac...)" style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid var(--border); font-size:13px; background:#fff;" />
           </div>
           <div class="emoji-picker-row" id="ic-emoji-presets"></div>
@@ -3553,7 +3045,8 @@
         <div style="font-size:12px; font-weight:800; color:var(--primary);" id="cm-form-title">Crear nueva categoría</div>
         <input type="hidden" id="cm-edit-id" />
         <div style="display:flex; gap:6px;">
-          <input type="text" id="cm-emoji" value="chincheta" maxlength="8" style="width:50px; text-align:center; font-size:18px; padding:7px; border-radius:10px; border:1px solid var(--border); background:#fff;" oninput="syncManagerEmojiHighlight(this.value)" />
+          <span class="cat-emoji-preview" id="cm-emoji-preview" title="Vista previa del icono"></span>
+          <input type="text" id="cm-emoji" value="chincheta" maxlength="40" style="width:102px; text-align:center; font-size:12.5px; padding:7px 8px; border-radius:10px; border:1px solid var(--border); background:#fff;" title="ID de icono o emoji" oninput="syncManagerEmojiHighlight(this.value)" />
           <input type="text" id="cm-name" placeholder="Nombre de la categoría..." style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; background:#fff;" />
         </div>
         <div class="emoji-picker-row" id="cm-emoji-presets"></div>
@@ -3576,20 +3069,6 @@
 <script>
   const STORAGE_KEY = 'mendigo_v11_state';
 
-  const EMOJI_CHOICES = [
-    // Destacados: águila, miradores y aves
-    '🦅', '👁️', '👀', '🏞️', '🐦', '🪶', '🪺', '🕊️', '🦆',
-    // Montaña, cuevas y naturaleza
-    '⛰️', '🏔️', '🌋', '🪨', '🕳️', '🌲', '🌳', '🍂', '🌿', '🌸', '🍄', '🌅', '🌌', '🌙',
-    // Cascadas, lagos, agua y nieve
-    '💦', '💧', '🌊', '🪷', '🫧', '🏖️', '🏝️', '❄️', '⛷️', '🏂', '🧊', '🛶',
-    // Vivac, refugio y acampada
-    '🛌', '⛺', '🏕️', '🛖', '🏡', '🔥', '🔦', '🍳', '☕', '🍻', '🍽️',
-    // Animales y fauna
-    '🦉', '🦇', '🦌', '🐗', '🦊', '🐺', '🐻', '🐐', '🐑', '🐎', '🐿️', '🦎', '🦋',
-    // Ruta, deporte, transporte y lugares
-    '🥾', '🏃', '🧗', '🚴', '🚵', '🧭', '🗺️', '📍', '📌', '🚩', '🔭', '📸', '🎒', '🏛️', '🚐', '🚗', '🚂', '🚠', '⭐', '❤️'
-  ];
 
   const COLOR_CHOICES = [
     // Rojos y corales
@@ -3736,18 +3215,28 @@
   let lastItinMissingCount = 0;
   let itinRoutingInProgress = false;
 
-  // Map multi-select filters
+  // Map multi-select filters & incremental rendering caches
   let mapMarkersById = {};
+  let mapMarkerSigById = {};
+  let mapGpxLayersById = {};
+  let mapGpxSigById = {};
+  let lastMapFilterPanelSig = '';
+  let lastCatChipsSig = '';
+  let sitesSearchDebounce = null;
   let mapFilterStatuses = new Set(['pending', 'partial', 'done']);
   let mapFilterCategories = null; // null = todas las categorías activas; Set = selección explícita
   let mapFilterFlags = new Set(); // 'favorite' | 'wantToGo'
 
-  // Map place search state
+  // Map place search state (Nominatim AbortController + LRU memory cache)
   let searchedPlace = null;
   let searchRadiusKm = 25;
   let searchMarker = null;
   let searchCircle = null;
   let searchDebounce = null;
+  let searchAbortController = null;
+  let searchRequestSeq = 0;
+  const NOMINATIM_CACHE_MAX = 50;
+  const nominatimCache = new Map();
 
   // Mis Sitios filters & layout (multi-select like the map)
   let statusFilters = new Set(); // empty = all statuses; otherwise 'pending' | 'partial' | 'done'
@@ -3765,15 +3254,295 @@
   let modalLinkRowSeq = 0;
   let modalLegacyGpx = null;
 
+  const GPX_IDB_NAME = 'mendigo_gpx_db';
+  const GPX_IDB_VERSION = 1;
+  const GPX_IDB_STORE = 'tracks';
+  let gpxIdbPromise = null;
+  let gpxIdbAvailable = typeof indexedDB !== 'undefined';
+  let gpxHydrated = false;
+  let gpxHydrationPromise = null;
+  let gpxSyncInFlight = false;
+  let gpxSyncQueued = false;
+
   function isValidGpx(gpx) {
     return Boolean(gpx && Array.isArray(gpx.points) && gpx.points.length > 1);
+  }
+
+  function isPendingIdbGpx(gpx) {
+    return Boolean(gpx && gpx._inIdb && gpx.id && (!Array.isArray(gpx.points) || gpx.points.length < 2));
+  }
+
+  function hasGpxMeta(gpx) {
+    return isValidGpx(gpx) || isPendingIdbGpx(gpx);
+  }
+
+  function ensureGpxId(gpx, fallbackPrefix = 'trk') {
+    if (!gpx || typeof gpx !== 'object') return null;
+    if (typeof gpx.id === 'string' && gpx.id.trim()) return gpx.id;
+    const newId = `gpx_${fallbackPrefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    gpx.id = newId;
+    return newId;
+  }
+
+  function openGpxIdb() {
+    if (!gpxIdbAvailable) return Promise.resolve(null);
+    if (gpxIdbPromise) return gpxIdbPromise;
+    gpxIdbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(GPX_IDB_NAME, GPX_IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(GPX_IDB_STORE)) {
+            db.createObjectStore(GPX_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => { try { db.close(); } catch (_) {} };
+          resolve(db);
+        };
+        req.onerror = () => {
+          gpxIdbAvailable = false;
+          console.warn('IndexedDB no disponible; usando localStorage para GPX.', req.error);
+          resolve(null);
+        };
+        req.onblocked = () => {
+          gpxIdbAvailable = false;
+          resolve(null);
+        };
+      } catch (err) {
+        gpxIdbAvailable = false;
+        console.warn('IndexedDB error:', err);
+        resolve(null);
+      }
+    });
+    return gpxIdbPromise;
+  }
+
+  function idbGetAllTracks(db) {
+    return new Promise((resolve, reject) => {
+      const mapOut = new Map();
+      const tx = db.transaction(GPX_IDB_STORE, 'readonly');
+      const store = tx.objectStore(GPX_IDB_STORE);
+      const req = store.openCursor();
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          mapOut.set(cursor.key, cursor.value);
+          cursor.continue();
+        }
+      };
+      tx.oncomplete = () => resolve(mapOut);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  function collectActiveGpxTracks() {
+    const active = new Map();
+    const hasPendingStubs = { value: false };
+    (state.plans || []).forEach(p => {
+      if (!p) return;
+      (p.links || []).forEach((lnk, idx) => {
+        if (!lnk || !lnk.gpx) return;
+        if (isValidGpx(lnk.gpx)) {
+          const id = ensureGpxId(lnk.gpx, `${p.id || 'p'}_l${idx}`);
+          active.set(id, lnk.gpx.points);
+        } else if (isPendingIdbGpx(lnk.gpx)) {
+          hasPendingStubs.value = true;
+        }
+      });
+      if (p.gpx) {
+        if (isValidGpx(p.gpx)) {
+          const id = ensureGpxId(p.gpx, `${p.id || 'p'}_leg`);
+          active.set(id, p.gpx.points);
+        } else if (isPendingIdbGpx(p.gpx)) {
+          hasPendingStubs.value = true;
+        }
+      }
+    });
+    return { active, hasPendingStubs: hasPendingStubs.value };
+  }
+
+  async function syncGpxToIdb() {
+    if (!gpxIdbAvailable) return false;
+    if (gpxSyncInFlight) {
+      gpxSyncQueued = true;
+      return true;
+    }
+    gpxSyncInFlight = true;
+    try {
+      const db = await openGpxIdb();
+      if (!db) return false;
+      const { active, hasPendingStubs } = collectActiveGpxTracks();
+      const canPrune = gpxHydrated && !hasPendingStubs;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(GPX_IDB_STORE, 'readwrite');
+        const store = tx.objectStore(GPX_IDB_STORE);
+        active.forEach((points, id) => {
+          store.put(points, id);
+        });
+        if (canPrune) {
+          const keyReq = store.getAllKeys();
+          keyReq.onsuccess = () => {
+            (keyReq.result || []).forEach(k => {
+              if (!active.has(k)) store.delete(k);
+            });
+          };
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+      return true;
+    } catch (err) {
+      console.warn('Error sincronizando GPX en IndexedDB:', err);
+      gpxIdbAvailable = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (lsErr) {
+        showToast('Memoria llena: reduce tracks GPX');
+      }
+      return false;
+    } finally {
+      gpxSyncInFlight = false;
+      if (gpxSyncQueued) {
+        gpxSyncQueued = false;
+        syncGpxToIdb();
+      }
+    }
+  }
+
+  function stripGpxPointsForStorage(gpx, fallbackPrefix) {
+    if (isValidGpx(gpx)) {
+      const id = ensureGpxId(gpx, fallbackPrefix);
+      return {
+        id,
+        name: gpx.name || '',
+        distanceKm: gpx.distanceKm ?? null,
+        elevationGain: gpx.elevationGain || 0,
+        pointCount: gpx.points.length,
+        _inIdb: true
+      };
+    }
+    if (isPendingIdbGpx(gpx)) {
+      return {
+        id: gpx.id,
+        name: gpx.name || '',
+        distanceKm: gpx.distanceKm ?? null,
+        elevationGain: gpx.elevationGain || 0,
+        pointCount: gpx.pointCount || 0,
+        _inIdb: true
+      };
+    }
+    return null;
+  }
+
+  function serializeStateForLocalStorage(stripPoints) {
+    if (!stripPoints) return JSON.stringify(state);
+    const slimPlans = (state.plans || []).map(p => ({
+      ...p,
+      links: Array.isArray(p.links)
+        ? p.links.map((lnk, idx) => ({
+            ...lnk,
+            gpx: lnk && lnk.gpx ? stripGpxPointsForStorage(lnk.gpx, `${p.id || 'p'}_l${idx}`) : null
+          }))
+        : [],
+      gpx: p.gpx ? stripGpxPointsForStorage(p.gpx, `${p.id || 'p'}_leg`) : null
+    }));
+    return JSON.stringify({ ...state, plans: slimPlans });
+  }
+
+  async function hydrateAndMigrateGpxFromIDB() {
+    if (!gpxIdbAvailable) {
+      gpxHydrated = true;
+      return;
+    }
+    const db = await openGpxIdb();
+    if (!db) {
+      gpxHydrated = true;
+      return;
+    }
+    let idbTracks = new Map();
+    try {
+      idbTracks = await idbGetAllTracks(db);
+    } catch (err) {
+      console.warn('Error leyendo IndexedDB GPX:', err);
+      gpxIdbAvailable = false;
+      gpxHydrated = true;
+      return;
+    }
+
+    let hydratedCount = 0;
+    let migratedLegacyCount = 0;
+    (state.plans || []).forEach(p => {
+      if (!p) return;
+      (p.links || []).forEach((lnk, idx) => {
+        if (!lnk || !lnk.gpx) return;
+        if (isValidGpx(lnk.gpx)) {
+          const hadStub = Boolean(lnk.gpx._inIdb);
+          ensureGpxId(lnk.gpx, `${p.id || 'p'}_l${idx}`);
+          delete lnk.gpx._inIdb;
+          if (!hadStub) migratedLegacyCount++;
+        } else if (isPendingIdbGpx(lnk.gpx)) {
+          const pts = idbTracks.get(lnk.gpx.id);
+          if (Array.isArray(pts) && pts.length > 1) {
+            lnk.gpx.points = pts;
+            delete lnk.gpx._inIdb;
+            delete lnk.gpx._missingIdb;
+            hydratedCount++;
+          } else {
+            lnk.gpx._missingIdb = true;
+          }
+        }
+      });
+      if (p.gpx) {
+        if (isValidGpx(p.gpx)) {
+          const hadStub = Boolean(p.gpx._inIdb);
+          ensureGpxId(p.gpx, `${p.id || 'p'}_leg`);
+          delete p.gpx._inIdb;
+          if (!hadStub) migratedLegacyCount++;
+        } else if (isPendingIdbGpx(p.gpx)) {
+          const pts = idbTracks.get(p.gpx.id);
+          if (Array.isArray(pts) && pts.length > 1) {
+            p.gpx.points = pts;
+            delete p.gpx._inIdb;
+            delete p.gpx._missingIdb;
+            hydratedCount++;
+          } else {
+            p.gpx._missingIdb = true;
+          }
+        }
+      }
+    });
+
+    gpxHydrated = true;
+
+    if (migratedLegacyCount > 0) {
+      const ok = await syncGpxToIdb();
+      if (ok) {
+        try {
+          localStorage.setItem(STORAGE_KEY, serializeStateForLocalStorage(true));
+        } catch (e) {
+          console.warn('No se pudo compactar localStorage tras migrar GPX:', e);
+        }
+      }
+    }
+
+    if (hydratedCount > 0 || migratedLegacyCount > 0) {
+      if (typeof renderMapMarkers === 'function') renderMapMarkers();
+      if (typeof renderSites === 'function') renderSites();
+      if (migratedLegacyCount > 0) {
+        showToast(`${migratedLegacyCount} track(s) GPX migrados a IndexedDB`);
+      }
+    }
   }
 
   function normalizePlanGpxMigration(plan) {
     if (!plan || typeof plan !== 'object') return plan;
     const links = Array.isArray(plan.links)
       ? plan.links.map(l => {
-          const lnkGpx = isValidGpx(l && l.gpx) ? l.gpx : null;
+          const lnkGpx = hasGpxMeta(l && l.gpx) ? l.gpx : null;
           const url = (l && l.url) || '';
           return {
             url,
@@ -3784,7 +3553,7 @@
           };
         })
       : [];
-    let legacyGpx = isValidGpx(plan.gpx) ? plan.gpx : null;
+    let legacyGpx = hasGpxMeta(plan.gpx) ? plan.gpx : null;
     if (legacyGpx && links.length === 1 && !links[0].gpx) {
       links[0].gpx = legacyGpx;
       legacyGpx = null;
@@ -4003,12 +3772,20 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const stripForLs = gpxIdbAvailable;
+      localStorage.setItem(STORAGE_KEY, serializeStateForLocalStorage(stripForLs));
       const badge = document.getElementById('save-indicator');
-      badge.textContent = 'Guardado ✓';
+      if (badge) badge.textContent = 'Guardado ✓';
       updateHeaderStats();
+      if (stripForLs) {
+        syncGpxToIdb();
+      }
     } catch (e) {
-      showToast('Memoria llena: reduce tracks GPX');
+      if (gpxIdbAvailable) {
+        showToast('Error al guardar metadatos locales');
+      } else {
+        showToast('Memoria llena: reduce tracks GPX');
+      }
     }
   }
 
@@ -4208,6 +3985,16 @@
   }
 
   function renderMapFilterPanel() {
+    const allCats = getAllCategories();
+    const total = state.plans.length;
+    const visible = state.plans.filter(doesPlanPassMapFilter).length;
+    const stSig = Array.from(mapFilterStatuses).sort().join(',');
+    const flSig = Array.from(mapFilterFlags).sort().join(',');
+    const catSig = allCats.map(c => `${c.id}:${c.name}:${c.emoji || ''}:${c.color || ''}:${isCategoryVisibleOnMap(c.id) ? 1 : 0}`).join('|');
+    const panelSig = `${stSig}#${flSig}#${catSig}#${visible}/${total}#${mapFilterCategories === null ? 'A' : 'S'}`;
+    if (panelSig === lastMapFilterPanelSig) return;
+    lastMapFilterPanelSig = panelSig;
+
     document.querySelectorAll('#mfp-status-chips .mfp-chip').forEach(btn => {
       btn.classList.toggle('active', mapFilterStatuses.has(btn.dataset.st));
     });
@@ -4215,7 +4002,6 @@
       btn.classList.toggle('active', mapFilterFlags.has(btn.dataset.flag));
     });
 
-    const allCats = getAllCategories();
     const catBox = document.getElementById('mfp-cat-chips');
     if (catBox) {
       catBox.innerHTML = allCats.map(c => {
@@ -4230,8 +4016,6 @@
       }).join('');
     }
 
-    const total = state.plans.length;
-    const visible = state.plans.filter(doesPlanPassMapFilter).length;
     const countLbl = document.getElementById('mfp-count-label');
     if (countLbl) countLbl.textContent = `Mostrando ${visible} de ${total} rutas`;
 
@@ -4245,7 +4029,7 @@
 
   /* ---------------- MAP & PLACE SEARCH ---------------- */
   function initMap() {
-    map = L.map('map', { zoomControl: false }).setView([42.85, -1.5], 8);
+    map = L.map('map', { zoomControl: false, preferCanvas: true }).setView([42.85, -1.5], 8);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     tileLayers = {
@@ -4303,6 +4087,8 @@
       document.getElementById('map-clear-search').style.display = q || searchedPlace ? 'flex' : 'none';
       clearTimeout(searchDebounce);
       if (q.length < 2) {
+        if (searchAbortController) { searchAbortController.abort(); searchAbortController = null; }
+        searchRequestSeq++;
         document.getElementById('map-search-results').style.display = 'none';
         return;
       }
@@ -4573,191 +4359,280 @@
 
   function renderMapMarkers() {
     if (!markersLayer) return;
-    markersLayer.clearLayers();
-    gpxLayer.clearLayers();
-    mapMarkersById = {};
 
     const size = Number(state.settings.pinSize) || 24;
     const showLabels = Boolean(state.settings.showPinLabels);
+    const pinStyle = state.settings.pinStyle || 'classic';
+    const zoomPreset = state.settings.markerZoomPreset || 'normal';
+    const settingsSig = [
+      size,
+      showLabels ? 1 : 0,
+      pinStyle,
+      zoomPreset,
+      state.settings.multiCatIcon || '',
+      state.settings.dropTipHeight || '',
+      state.settings.dropRingWidth || '',
+      state.settings.dropIconMode || '',
+      state.settings.dropIconScale || '',
+      state.settings.dropBorderMode || '',
+      state.settings.dropInnerRing || '',
+      state.settings.dropShadow || ''
+    ].join('~');
+    const modeSig = [
+      rouletteMapPickerActive ? 'R' : '0',
+      roulettePickerSubMode,
+      itinMapPickerActive ? 'I' : '0',
+      activeMapItineraryId || ''
+    ].join(':');
     const allCats = getAllCategories();
+    const catById = new Map(allCats.map(c => [c.id, c]));
+    const activeTripPlanIds = activeMapItineraryId ? getVisibleActiveItineraryPlanIds() : null;
+    const itinOrderMap = itinMapPickerActive
+      ? new Map(getItinMapPickerIdsRef().map((id, i) => [id, i]))
+      : null;
+
+    if (!showAllGpx && gpxLayer) {
+      if (Object.keys(mapGpxLayersById).length > 0) {
+        gpxLayer.clearLayers();
+        mapGpxLayersById = {};
+        mapGpxSigById = {};
+      }
+    }
+
+    const visibleIds = new Set();
+    const visibleGpxIds = new Set();
 
     state.plans.forEach(plan => {
       if (typeof plan.lat !== 'number' || typeof plan.lng !== 'number') return;
       if (!doesPlanPassMapFilter(plan)) return;
 
+      visibleIds.add(plan.id);
+
       const status = getPlanStatus(plan);
       const statusColor = status === 'done' ? '#16a34a' : status === 'partial' ? '#eab308' : '#ef4444';
       const catIds = getPlanCategoryIds(plan);
-      const planCats = catIds.map(cid => allCats.find(c => c.id === cid)).filter(Boolean);
+      const planCats = catIds.map(cid => catById.get(cid)).filter(Boolean);
       const mainCat = planCats[0] || DEFAULT_CATEGORIES[0];
       const routeFillColor = getEffectiveRouteColor(plan, planCats);
       const isMultiCat = planCats.length > 1;
-      const emoji = isMultiCat
-        ? getMultiCategoryIconHtml(Math.round(size * 0.58))
-        : renderCategoryIconHtml((mainCat && (mainCat.emoji || mainCat.id)) || 'montana-cimas', Math.round(size * 0.58), '#ffffff');
-      const extraCatsCount = isMultiCat ? planCats.length - 1 : 0;
-
-      const inRoulette = rouletteMapPickerActive && isPlanSelectedForRoulette(plan);
-      const inRadiusPreview = rouletteMapPickerActive && roulettePickerSubMode === 'radius' && rouletteRadiusCenter &&
-        haversineKm(rouletteRadiusCenter.lat, rouletteRadiusCenter.lng, plan.lat, plan.lng) <= rouletteRadiusKm;
-
-      const itinOrderIdx = itinMapPickerActive ? getItinMapPickerIdsRef().indexOf(plan.id) : -1;
-      const inItinPicker = itinOrderIdx !== -1;
-
-      const activeTripPlanIds = activeMapItineraryId ? getVisibleActiveItineraryPlanIds() : null;
-      const inActiveItin = Boolean(activeTripPlanIds && activeTripPlanIds.has(plan.id));
-
-      let extraPinClass = '';
-      if (rouletteMapPickerActive) {
-        if (inRoulette) extraPinClass = 'rmp-selected';
-        else if (inRadiusPreview) extraPinClass = 'rmp-in-radius';
-        else extraPinClass = 'rmp-unselected';
-      } else if (itinMapPickerActive) {
-        extraPinClass = inItinPicker ? 'imp-selected' : 'imp-unselected';
-      } else if (activeMapItineraryId) {
-        extraPinClass = inActiveItin ? 'itin-pin-highlighted' : 'itin-pin-dimmed';
-      }
-
-      const pinStyle = state.settings.pinStyle || 'classic';
       const canFav = hasPlanBeenDoneOnce(plan);
       const isFav = isPlanFavorite(plan);
       const isWant = isPlanWantToGo(plan);
-      const flagFontPx = Math.max(10, Math.min(14, Math.round(size * 0.42)));
+      const inRoulette = rouletteMapPickerActive && isPlanSelectedForRoulette(plan);
+      const inRadiusPreview = rouletteMapPickerActive && roulettePickerSubMode === 'radius' && rouletteRadiusCenter &&
+        haversineKm(rouletteRadiusCenter.lat, rouletteRadiusCenter.lng, plan.lat, plan.lng) <= rouletteRadiusKm;
+      const itinOrderIdx = itinOrderMap && itinOrderMap.has(plan.id) ? itinOrderMap.get(plan.id) : -1;
+      const inItinPicker = itinOrderIdx !== -1;
+      const inActiveItin = Boolean(activeTripPlanIds && activeTripPlanIds.has(plan.id));
+      const links = Array.isArray(plan.links) ? plan.links : [];
+      const linksCount = links.length;
+      const doneCount = links.filter(l => l.done).length;
+      const catsSig = planCats.map(c => `${c.id}:${c.name}:${c.emoji || ''}:${c.color || ''}`).join(',');
 
-      let icon;
-      if (pinStyle === 'anillo' || pinStyle === 'punto') {
-        const zoomScaleMap = { far: 0.72, normal: 1, active: 1.18 };
-        const mult = Math.max(0.6, (zoomScaleMap[state.settings.markerZoomPreset || 'normal'] || 1) * (size / 24));
-        const badgesHtml = `
-          ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
-          ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
-          ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
-          ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
-        `;
-        const labelHtml = (showLabels || state.settings.markerZoomPreset === 'active')
-          ? `<div class="pin-label-tag" style="position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:4px;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid ${DROP_STATUS_COLOR[status] || '#cbd5e1'};box-shadow:0 1px 4px rgba(15,23,42,0.18);pointer-events:none;">${escapeHtml(plan.name)}</div>`
-          : '';
-        const built = buildDropPinHtml({
-          styleId: pinStyle,
-          status,
-          routeColor: routeFillColor,
-          cat: mainCat,
-          isMulti: isMultiCat,
-          mult,
-          opts: state.settings,
-          badgesHtml,
-          labelHtml,
-          extraPinClass
-        });
-        icon = L.divIcon({
-          html: built.html,
-          className: 'mendigo-drop-leaflet-icon',
-          iconSize: [built.w, built.h],
-          iconAnchor: [Math.round(built.w / 2), built.h],
-          popupAnchor: [0, -Math.round(built.h * 0.85)]
-        });
-      } else {
-        const borderWidth = Math.max(3, Math.round(size * 0.14));
-        const totalOuterSize = size + borderWidth * 2;
-        const pinShadowStyle = (!rouletteMapPickerActive && !itinMapPickerActive && !activeMapItineraryId)
-          ? `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88), 0 0 0 1.5px rgba(15,23,42,0.35), 0 3px 8px rgba(0,0,0,0.42);`
-          : `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88);`;
-        const labelStatusStyle = `style="border: 1.5px solid ${statusColor};"`;
-        const html = `
-          <div style="display:flex; flex-direction:column; align-items:center; position:relative;">
-            <div class="custom-pin ${extraPinClass}" style="position:relative; width:${size}px; height:${size}px; background:${escapeHtml(routeFillColor)}; border:${borderWidth}px solid ${statusColor}; font-size:${Math.round(size * 0.46)}px; ${pinShadowStyle}">
-              ${emoji}
-              ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
-              ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
-              ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
-              ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
-            </div>
-            ${showLabels ? `<div class="pin-label-tag" ${labelStatusStyle}>${escapeHtml(plan.name)}</div>` : ''}
-          </div>
-        `;
-        icon = L.divIcon({
-          html,
-          className: '',
-          iconSize: [totalOuterSize, totalOuterSize],
-          iconAnchor: [totalOuterSize / 2, totalOuterSize / 2]
-        });
-      }
+      const markerSig = [
+        plan.lat, plan.lng, status, routeFillColor, mainCat.id, mainCat.emoji || '',
+        isMultiCat ? 1 : 0, isFav ? 1 : 0, isWant ? 1 : 0, canFav ? 1 : 0,
+        inRoulette ? 1 : 0, inRadiusPreview ? 1 : 0, itinOrderIdx, inActiveItin ? 1 : 0,
+        linksCount, doneCount, plan.name || '', plan.location || '', plan.altitude ?? '',
+        catsSig, settingsSig, modeSig
+      ].join('|');
 
-      const marker = L.marker([plan.lat, plan.lng], inItinPicker ? { icon, zIndexOffset: 500 } : { icon });
+      if (!mapMarkersById[plan.id] || mapMarkerSigById[plan.id] !== markerSig) {
+        if (mapMarkersById[plan.id]) {
+          markersLayer.removeLayer(mapMarkersById[plan.id]);
+        }
 
-      if (rouletteMapPickerActive) {
-        marker.on('click', (e) => {
-          L.DomEvent.stopPropagation(e);
-          togglePlanInRouletteFromMap(plan.id);
-        });
-      } else if (itinMapPickerActive) {
-        marker.on('click', (e) => {
-          L.DomEvent.stopPropagation(e);
-          togglePlanInItinFromMap(plan.id);
-        });
-      } else {
-        const linksCount = (plan.links || []).length;
-        const doneCount = (plan.links || []).filter(l => l.done).length;
-        const catsText = planCats.map(c => `${renderCategoryIconHtml(c.emoji || c.id, 14, c.color || "currentColor")} ${escapeHtml(c.name)}`).join(' · ');
-        const flagMarks = getPlanFlagMarksHtml(plan);
-        const popupHtml = `
-          <div style="min-width:185px; font-family:inherit;">
-            <div style="font-weight:800; font-size:14px; margin-bottom:2px;">${escapeHtml(plan.name)}${flagMarks ? ` ${flagMarks}` : ''}</div>
-            ${catsText ? `<div style="font-size:11px; font-weight:700; color:#0f452b; margin-bottom:3px;">${catsText}</div>` : ''}
-            <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">${escapeHtml(plan.location || '')}</div>
-            <div style="font-size:11.5px; font-weight:700; margin-bottom:7px;">
-              Estado: ${doneCount}/${linksCount} rutas hechas ${plan.altitude ? `· ${plan.altitude}m` : ''}
-            </div>
-            <div style="display:flex; gap:5px; margin-bottom:7px;">
-              <button onclick="togglePlanFlag('${plan.id}', 'favorite', true)" title="${canFav ? (isFav ? 'Quitar de favoritas' : 'Marcar como favorita') : 'Haz la ruta al menos 1 vez para marcarla favorita'}" style="flex:1; padding:5px 4px; border-radius:7px; border:1px ${canFav ? 'solid' : 'dashed'} ${isFav ? '#eab308' : '#cbd5e1'}; background:${isFav ? '#fef9c3' : (canFav ? '#f8fafc' : '#f1f5f9')}; color:${isFav ? '#854d0e' : (canFav ? '#475569' : '#94a3b8')}; opacity:${canFav ? '1' : '0.72'}; font-size:11px; font-weight:800; cursor:${canFav ? 'pointer' : 'not-allowed'};">${canFav ? `✨ ${isFav ? 'Favorita ✓' : 'Favorita'}` : 'Favorita'}</button>
-              <button onclick="togglePlanFlag('${plan.id}', 'wantToGo', true)" style="flex:1; padding:5px 4px; border-radius:7px; border:1px solid ${isWant ? '#f97316' : '#cbd5e1'}; background:${isWant ? '#ffedd5' : '#f8fafc'}; color:${isWant ? '#9a3412' : '#475569'}; font-size:11px; font-weight:800; cursor:pointer;">💥 ${isWant ? 'Quiero ir ✓' : 'Quiero ir'}</button>
-            </div>
-            <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:6px; border:none; border-radius:8px; background:#0f452b; color:#fff; font-weight:700; cursor:pointer;">
-              Ver ficha y enlaces
-            </button>
-          </div>
-        `;
-        marker.bindPopup(popupHtml);
-        marker.on('popupopen', () => {
-          const el = marker.getElement();
-          const wrap = el && el.querySelector('.mendigo-drop-wrap');
-          if (wrap) wrap.classList.add('is-selected');
-        });
-        marker.on('popupclose', () => {
-          const el = marker.getElement();
-          const wrap = el && el.querySelector('.mendigo-drop-wrap');
-          if (wrap) wrap.classList.remove('is-selected');
-        });
-      }
+        const emoji = isMultiCat
+          ? getMultiCategoryIconHtml(Math.round(size * 0.58))
+          : renderCategoryIconHtml((mainCat && (mainCat.emoji || mainCat.id)) || 'montana-cimas', Math.round(size * 0.58), '#ffffff');
 
-      marker.addTo(markersLayer);
-      mapMarkersById[plan.id] = marker;
+        let extraPinClass = '';
+        if (rouletteMapPickerActive) {
+          if (inRoulette) extraPinClass = 'rmp-selected';
+          else if (inRadiusPreview) extraPinClass = 'rmp-in-radius';
+          else extraPinClass = 'rmp-unselected';
+        } else if (itinMapPickerActive) {
+          extraPinClass = inItinPicker ? 'imp-selected' : 'imp-unselected';
+        } else if (activeMapItineraryId) {
+          extraPinClass = inActiveItin ? 'itin-pin-highlighted' : 'itin-pin-dimmed';
+        }
 
-      if (showAllGpx) {
-        const gpxEntries = getPlanGpxEntries(plan);
-        gpxEntries.forEach(entry => {
-          const trackColor = entry.done ? routeFillColor : '#000000';
-          const statusLabel = entry.done ? '✓ Hecha' : 'Pendiente';
-          const gpxPopup = `
-            <div style="min-width:170px; font-family:inherit;">
-              <div style="font-weight:800; font-size:13px; margin-bottom:2px;">${escapeHtml(plan.name)}</div>
-              <div style="font-size:11.5px; color:#334155; font-weight:700; margin-bottom:3px;">${escapeHtml(entry.linkLabel)}</div>
-              <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">
-                ${entry.gpx.distanceKm ?? '?'} km · +${entry.gpx.elevationGain || 0} m · ${statusLabel}
+        const flagFontPx = Math.max(10, Math.min(14, Math.round(size * 0.42)));
+        let icon;
+        if (pinStyle === 'anillo' || pinStyle === 'punto') {
+          const zoomScaleMap = { far: 0.72, normal: 1, active: 1.18 };
+          const mult = Math.max(0.6, (zoomScaleMap[zoomPreset] || 1) * (size / 24));
+          const badgesHtml = `
+            ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
+            ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
+            ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
+            ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
+          `;
+          const labelHtml = (showLabels || zoomPreset === 'active')
+            ? `<div class="pin-label-tag" style="position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:4px;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid ${DROP_STATUS_COLOR[status] || '#cbd5e1'};box-shadow:0 1px 4px rgba(15,23,42,0.18);pointer-events:none;">${escapeHtml(plan.name)}</div>`
+            : '';
+          const built = buildDropPinHtml({
+            styleId: pinStyle,
+            status,
+            routeColor: routeFillColor,
+            cat: mainCat,
+            isMulti: isMultiCat,
+            mult,
+            opts: state.settings,
+            badgesHtml,
+            labelHtml,
+            extraPinClass
+          });
+          icon = L.divIcon({
+            html: built.html,
+            className: 'mendigo-drop-leaflet-icon',
+            iconSize: [built.w, built.h],
+            iconAnchor: [Math.round(built.w / 2), built.h],
+            popupAnchor: [0, -Math.round(built.h * 0.85)]
+          });
+        } else {
+          const borderWidth = Math.max(3, Math.round(size * 0.14));
+          const totalOuterSize = size + borderWidth * 2;
+          const pinShadowStyle = (!rouletteMapPickerActive && !itinMapPickerActive && !activeMapItineraryId)
+            ? `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88), 0 0 0 1.5px rgba(15,23,42,0.35), 0 3px 8px rgba(0,0,0,0.42);`
+            : `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88);`;
+          const labelStatusStyle = `style="border: 1.5px solid ${statusColor};"`;
+          const html = `
+            <div style="display:flex; flex-direction:column; align-items:center; position:relative;">
+              <div class="custom-pin ${extraPinClass}" style="position:relative; width:${size}px; height:${size}px; background:${escapeHtml(routeFillColor)}; border:${borderWidth}px solid ${statusColor}; font-size:${Math.round(size * 0.46)}px; ${pinShadowStyle}">
+                ${emoji}
+                ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
+                ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
+                ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
+                ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
               </div>
-              <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:5px; border:none; border-radius:7px; background:#0f452b; color:#fff; font-weight:700; font-size:11.5px; cursor:pointer;">Ver ficha y enlace</button>
+              ${showLabels ? `<div class="pin-label-tag" ${labelStatusStyle}>${escapeHtml(plan.name)}</div>` : ''}
             </div>
           `;
-          L.polyline(entry.gpx.points, {
-            color: trackColor,
-            weight: 4,
-            opacity: 0.95,
-            lineJoin: 'round',
-            lineCap: 'round'
-          }).bindPopup(gpxPopup).addTo(gpxLayer);
-        });
+          icon = L.divIcon({
+            html,
+            className: '',
+            iconSize: [totalOuterSize, totalOuterSize],
+            iconAnchor: [totalOuterSize / 2, totalOuterSize / 2]
+          });
+        }
+
+        const marker = L.marker([plan.lat, plan.lng], inItinPicker ? { icon, zIndexOffset: 500 } : { icon });
+
+        if (rouletteMapPickerActive) {
+          marker.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            togglePlanInRouletteFromMap(plan.id);
+          });
+        } else if (itinMapPickerActive) {
+          marker.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            togglePlanInItinFromMap(plan.id);
+          });
+        } else {
+          const catsText = planCats.map(c => `${renderCategoryIconHtml(c.emoji || c.id, 14, c.color || "currentColor")} ${escapeHtml(c.name)}`).join(' · ');
+          const flagMarks = getPlanFlagMarksHtml(plan);
+          const popupHtml = `
+            <div style="min-width:185px; font-family:inherit;">
+              <div style="font-weight:800; font-size:14px; margin-bottom:2px;">${escapeHtml(plan.name)}${flagMarks ? ` ${flagMarks}` : ''}</div>
+              ${catsText ? `<div style="font-size:11px; font-weight:700; color:#0f452b; margin-bottom:3px;">${catsText}</div>` : ''}
+              <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">${escapeHtml(plan.location || '')}</div>
+              <div style="font-size:11.5px; font-weight:700; margin-bottom:7px;">
+                Estado: ${doneCount}/${linksCount} rutas hechas ${plan.altitude ? `· ${plan.altitude}m` : ''}
+              </div>
+              <div style="display:flex; gap:5px; margin-bottom:7px;">
+                <button onclick="togglePlanFlag('${plan.id}', 'favorite', true)" title="${canFav ? (isFav ? 'Quitar de favoritas' : 'Marcar como favorita') : 'Haz la ruta al menos 1 vez para marcarla favorita'}" style="flex:1; padding:5px 4px; border-radius:7px; border:1px ${canFav ? 'solid' : 'dashed'} ${isFav ? '#eab308' : '#cbd5e1'}; background:${isFav ? '#fef9c3' : (canFav ? '#f8fafc' : '#f1f5f9')}; color:${isFav ? '#854d0e' : (canFav ? '#475569' : '#94a3b8')}; opacity:${canFav ? '1' : '0.72'}; font-size:11px; font-weight:800; cursor:${canFav ? 'pointer' : 'not-allowed'};">${canFav ? `✨ ${isFav ? 'Favorita ✓' : 'Favorita'}` : 'Favorita'}</button>
+                <button onclick="togglePlanFlag('${plan.id}', 'wantToGo', true)" style="flex:1; padding:5px 4px; border-radius:7px; border:1px solid ${isWant ? '#f97316' : '#cbd5e1'}; background:${isWant ? '#ffedd5' : '#f8fafc'}; color:${isWant ? '#9a3412' : '#475569'}; font-size:11px; font-weight:800; cursor:pointer;">💥 ${isWant ? 'Quiero ir ✓' : 'Quiero ir'}</button>
+              </div>
+              <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:6px; border:none; border-radius:8px; background:#0f452b; color:#fff; font-weight:700; cursor:pointer;">
+                Ver ficha y enlaces
+              </button>
+            </div>
+          `;
+          marker.bindPopup(popupHtml);
+          marker.on('popupopen', () => {
+            const el = marker.getElement();
+            const wrap = el && el.querySelector('.mendigo-drop-wrap');
+            if (wrap) wrap.classList.add('is-selected');
+          });
+          marker.on('popupclose', () => {
+            const el = marker.getElement();
+            const wrap = el && el.querySelector('.mendigo-drop-wrap');
+            if (wrap) wrap.classList.remove('is-selected');
+          });
+        }
+
+        marker.addTo(markersLayer);
+        mapMarkersById[plan.id] = marker;
+        mapMarkerSigById[plan.id] = markerSig;
+      }
+
+      if (showAllGpx && gpxLayer) {
+        const gpxEntries = getPlanGpxEntries(plan);
+        if (gpxEntries.length > 0) {
+          visibleGpxIds.add(plan.id);
+          const gpxSig = [
+            plan.name || '',
+            routeFillColor,
+            ...gpxEntries.map(e => {
+              const pts = e.gpx.points;
+              const p0 = pts[0] || [];
+              const pN = pts[pts.length - 1] || [];
+              return `${e.gpx.id || ''}:${e.done ? 1 : 0}:${e.linkLabel}:${e.gpx.distanceKm ?? ''}:${e.gpx.elevationGain || 0}:${pts.length}:${p0[0]},${p0[1]}:${pN[0]},${pN[1]}`;
+            })
+          ].join('|');
+
+          if (!mapGpxLayersById[plan.id] || mapGpxSigById[plan.id] !== gpxSig) {
+            if (mapGpxLayersById[plan.id]) {
+              mapGpxLayersById[plan.id].forEach(pl => gpxLayer.removeLayer(pl));
+            }
+            const created = [];
+            gpxEntries.forEach(entry => {
+              const trackColor = entry.done ? routeFillColor : '#000000';
+              const statusLabel = entry.done ? '✓ Hecha' : 'Pendiente';
+              const gpxPopup = `
+                <div style="min-width:170px; font-family:inherit;">
+                  <div style="font-weight:800; font-size:13px; margin-bottom:2px;">${escapeHtml(plan.name)}</div>
+                  <div style="font-size:11.5px; color:#334155; font-weight:700; margin-bottom:3px;">${escapeHtml(entry.linkLabel)}</div>
+                  <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">
+                    ${entry.gpx.distanceKm ?? '?'} km · +${entry.gpx.elevationGain || 0} m · ${statusLabel}
+                  </div>
+                  <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:5px; border:none; border-radius:7px; background:#0f452b; color:#fff; font-weight:700; font-size:11.5px; cursor:pointer;">Ver ficha y enlace</button>
+                </div>
+              `;
+              const line = L.polyline(entry.gpx.points, {
+                color: trackColor,
+                weight: 4,
+                opacity: 0.95,
+                lineJoin: 'round',
+                lineCap: 'round'
+              }).bindPopup(gpxPopup).addTo(gpxLayer);
+              created.push(line);
+            });
+            mapGpxLayersById[plan.id] = created;
+            mapGpxSigById[plan.id] = gpxSig;
+          }
+        }
       }
     });
+
+    Object.keys(mapMarkersById).forEach(id => {
+      if (!visibleIds.has(id)) {
+        markersLayer.removeLayer(mapMarkersById[id]);
+        delete mapMarkersById[id];
+        delete mapMarkerSigById[id];
+      }
+    });
+
+    if (showAllGpx && gpxLayer) {
+      Object.keys(mapGpxLayersById).forEach(id => {
+        if (!visibleGpxIds.has(id)) {
+          mapGpxLayersById[id].forEach(pl => gpxLayer.removeLayer(pl));
+          delete mapGpxLayersById[id];
+          delete mapGpxSigById[id];
+        }
+      });
+    }
 
     renderMapFilterPanel();
   }
@@ -4779,63 +4654,120 @@
   }
 
   /* ---- PLACE / TOWN SEARCH ON MAP ---- */
+  function buildSavedSearchHtml(matchingSaved) {
+    if (!matchingSaved.length) return '';
+    let out = `<div class="search-result-group">Tus rutas guardadas</div>`;
+    matchingSaved.forEach(p => {
+      out += `
+        <div class="search-result-item" onclick="selectSavedRouteFromSearch('${p.id}')">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(p.name)}</div>
+            <div class="search-result-sub">${escapeHtml(p.location || '')}</div>
+          </div>
+        </div>
+      `;
+    });
+    return out;
+  }
+
+  function buildPlacesSearchHtml(places, query, hasSaved) {
+    if (Array.isArray(places) && places.length > 0) {
+      let out = `<div class="search-result-group">Pueblos y lugares en el mapa</div>`;
+      places.forEach((pl) => {
+        const shortName = pl.display_name.split(',')[0];
+        const encoded = encodeURIComponent(JSON.stringify({
+          name: shortName,
+          fullName: pl.display_name,
+          lat: parseFloat(pl.lat),
+          lng: parseFloat(pl.lon)
+        })).replace(/'/g, '%27');
+        out += `
+          <div class="search-result-item" onclick="selectSearchedPlace('${encoded}')">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(shortName)}</div>
+              <div class="search-result-sub">${escapeHtml(pl.display_name)}</div>
+            </div>
+          </div>
+        `;
+      });
+      return out;
+    }
+    if (!hasSaved) {
+      return `<div class="search-result-item" style="color:var(--muted);">No se encontraron lugares para "${escapeHtml(query)}"</div>`;
+    }
+    return '';
+  }
+
+  function setNominatimCache(key, value) {
+    if (nominatimCache.has(key)) nominatimCache.delete(key);
+    nominatimCache.set(key, value);
+    if (nominatimCache.size > NOMINATIM_CACHE_MAX) {
+      const oldestKey = nominatimCache.keys().next().value;
+      nominatimCache.delete(oldestKey);
+    }
+  }
+
   async function fetchPlaceSuggestions(query) {
     const box = document.getElementById('map-search-results');
-    const qLower = query.toLowerCase();
+    const cleanQ = String(query || '').trim();
+    if (cleanQ.length < 2) {
+      if (searchAbortController) { searchAbortController.abort(); searchAbortController = null; }
+      searchRequestSeq++;
+      box.style.display = 'none';
+      return;
+    }
+    const qLower = cleanQ.toLowerCase();
 
     const matchingSaved = state.plans.filter(p =>
       (p.name && p.name.toLowerCase().includes(qLower)) ||
       (p.location && p.location.toLowerCase().includes(qLower))
     ).slice(0, 3);
+    const savedHtml = buildSavedSearchHtml(matchingSaved);
 
-    let html = '';
-    if (matchingSaved.length > 0) {
-      html += `<div class="search-result-group">Tus rutas guardadas</div>`;
-      matchingSaved.forEach(p => {
-        html += `
-          <div class="search-result-item" onclick="selectSavedRouteFromSearch('${p.id}')">
-            <div>
-              <div style="font-weight:700;">${escapeHtml(p.name)}</div>
-              <div class="search-result-sub">${escapeHtml(p.location || '')}</div>
-            </div>
-          </div>
-        `;
-      });
+    if (searchAbortController) {
+      searchAbortController.abort();
+      searchAbortController = null;
+    }
+    const reqSeq = ++searchRequestSeq;
+
+    if (nominatimCache.has(qLower)) {
+      const cachedPlaces = nominatimCache.get(qLower);
+      setNominatimCache(qLower, cachedPlaces);
+      const html = savedHtml + buildPlacesSearchHtml(cachedPlaces, cleanQ, matchingSaved.length > 0);
+      box.innerHTML = html;
+      box.style.display = html ? 'block' : 'none';
+      return;
     }
 
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=es&q=${encodeURIComponent(query)}`;
-      const res = await fetch(url);
-      const places = await res.json();
+    if (savedHtml) {
+      box.innerHTML = savedHtml;
+      box.style.display = 'block';
+    }
 
-      if (Array.isArray(places) && places.length > 0) {
-        html += `<div class="search-result-group">Pueblos y lugares en el mapa</div>`;
-        places.forEach((pl) => {
-          const shortName = pl.display_name.split(',')[0];
-          const encoded = encodeURIComponent(JSON.stringify({
-            name: shortName,
-            fullName: pl.display_name,
-            lat: parseFloat(pl.lat),
-            lng: parseFloat(pl.lon)
-          })).replace(/'/g, '%27');
-          html += `
-            <div class="search-result-item" onclick="selectSearchedPlace('${encoded}')">
-              <div>
-                <div style="font-weight:700;">${escapeHtml(shortName)}</div>
-                <div class="search-result-sub">${escapeHtml(pl.display_name)}</div>
-              </div>
-            </div>
-          `;
-        });
-      } else if (matchingSaved.length === 0) {
-        html += `<div class="search-result-item" style="color:var(--muted);">No se encontraron lugares para "${escapeHtml(query)}"</div>`;
+    const controller = new AbortController();
+    searchAbortController = controller;
+
+    let html = savedHtml;
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=es&q=${encodeURIComponent(cleanQ)}`;
+      const res = await fetch(url, { signal: controller.signal });
+      const places = await res.json();
+      if (reqSeq !== searchRequestSeq || controller.signal.aborted) return;
+      if (Array.isArray(places)) {
+        setNominatimCache(qLower, places);
       }
+      html += buildPlacesSearchHtml(places, cleanQ, matchingSaved.length > 0);
     } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      if (reqSeq !== searchRequestSeq) return;
       if (matchingSaved.length === 0) {
         html += `<div class="search-result-item" style="color:var(--muted);">Sin conexión para buscar lugares externos</div>`;
       }
+    } finally {
+      if (searchAbortController === controller) searchAbortController = null;
     }
 
+    if (reqSeq !== searchRequestSeq) return;
     box.innerHTML = html;
     box.style.display = html ? 'block' : 'none';
   }
@@ -4847,6 +4779,8 @@
   }
 
   function selectSavedRouteFromSearch(planId) {
+    if (searchAbortController) { searchAbortController.abort(); searchAbortController = null; }
+    searchRequestSeq++;
     document.getElementById('map-search-results').style.display = 'none';
     const plan = state.plans.find(p => p.id === planId);
     if (!plan) return;
@@ -4992,6 +4926,8 @@
   }
 
   function clearMapPlaceSearch() {
+    if (searchAbortController) { searchAbortController.abort(); searchAbortController = null; }
+    searchRequestSeq++;
     searchedPlace = null;
     document.getElementById('map-place-input').value = '';
     document.getElementById('map-clear-search').style.display = 'none';
@@ -5105,9 +5041,17 @@
     }
   }
 
+  function debouncedRenderSites() {
+    clearTimeout(sitesSearchDebounce);
+    sitesSearchDebounce = setTimeout(renderSites, 120);
+  }
+
   function renderCategoryChips() {
     const row = document.getElementById('cat-chips');
     if (!row) return;
+    const allCatsChipSig = getAllCategories().map(c => `${c.id}:${c.name}:${c.emoji || ''}:${c.color || ''}:${categoryFilters.has(c.id) ? 1 : 0}`).join('|') + '#' + (categoryFilters.size === 0 ? 'A' : 'S');
+    if (allCatsChipSig === lastCatChipsSig) return;
+    lastCatChipsSig = allCatsChipSig;
     const allCats = getAllCategories();
     const allActive = categoryFilters.size === 0;
     let html = `<button type="button" class="chip ${allActive ? 'active' : ''}" onclick="setCategoryFilter('all')">Todas las categorías</button>`;
@@ -5131,14 +5075,192 @@
     return 'Web';
   }
 
+  function buildSiteCardHtml(plan, catById) {
+    const st = getPlanStatus(plan);
+    const pCatIds = getPlanCategoryIds(plan);
+    const planCats = pCatIds.map(cid => catById.get(cid)).filter(Boolean);
+    const cat = planCats[0] || DEFAULT_CATEGORIES[0];
+    const allResolvedCats = planCats.length > 0 ? planCats : [cat];
+    const routeColor = getEffectiveRouteColor(plan, allResolvedCats);
+    const compactEmojiDisplay = allResolvedCats.length === 1
+      ? renderCategoryIconHtml(allResolvedCats[0].emoji || allResolvedCats[0].id, 18, allResolvedCats[0].color || routeColor)
+      : getMultiCategoryIconHtml(19);
+    const compactCatsTitle = allResolvedCats.map(c => c.name).join(' · ');
+    const links = Array.isArray(plan.links) ? plan.links : [];
+    const doneCount = links.filter(l => l.done).length;
+    const isExpanded = expandedSiteIds.has(plan.id);
+
+    const compactCountText = links.length > 0
+      ? `${doneCount}/${links.length}`
+      : (st === 'done' ? '✓' : '0');
+
+    const statusText = links.length > 0
+      ? `${doneCount}/${links.length} ${links.length === 1 ? 'ruta hecha' : 'rutas hechas'}${st === 'done' ? ' ✓' : ''}`
+      : (st === 'done' ? 'Hecho ✓' : 'Pendiente');
+
+    const linksHtml = links.map((lnk, idx) => {
+      const title = lnk.label && lnk.label.trim() ? lnk.label.trim() : `Ruta ${idx + 1}`;
+      const hasUrl = Boolean(lnk.url && lnk.url.trim());
+      const badge = detectPlatformLabel(lnk.platform, lnk.url);
+      const hasGpx = isValidGpx(lnk.gpx);
+      const pendingGpx = isPendingIdbGpx(lnk.gpx);
+      const trackDotColor = lnk.done ? routeColor : '#000000';
+      let gpxBarHtml;
+      if (hasGpx) {
+        gpxBarHtml = `<span><span class="link-gpx-dot" style="background:${escapeHtml(trackDotColor)};"></span>${lnk.gpx.distanceKm ?? '?'} km · +${lnk.gpx.elevationGain || 0} m</span>
+                 <div class="link-gpx-actions">
+                   <button type="button" class="link-gpx-btn" onclick="viewPlanGpxOnMap('${plan.id}', ${idx})">Ver trazado</button>
+                   <label class="link-gpx-btn">Cambiar<input type="file" accept=".gpx" hidden onchange="attachGpxToExistingLink(event, '${plan.id}', ${idx})" /></label>
+                   <button type="button" class="link-gpx-btn del" onclick="removeLinkGpx('${plan.id}', ${idx})" title="Quitar GPX">✕</button>
+                 </div>`;
+      } else if (pendingGpx) {
+        const missing = Boolean(lnk.gpx._missingIdb);
+        gpxBarHtml = `<span style="color:var(--muted); font-weight:600;">${missing ? 'GPX no encontrado en local' : `Cargando GPX… (${lnk.gpx.distanceKm ?? '?'} km)`}</span>
+                 <div class="link-gpx-actions">
+                   <label class="link-gpx-btn">${missing ? '+ GPX' : 'Cambiar'}<input type="file" accept=".gpx" hidden onchange="attachGpxToExistingLink(event, '${plan.id}', ${idx})" /></label>
+                 </div>`;
+      } else {
+        gpxBarHtml = `<span style="color:var(--muted); font-weight:600;">Sin GPX</span>
+                 <div class="link-gpx-actions">
+                   <label class="link-gpx-btn">+ GPX<input type="file" accept=".gpx" hidden onchange="attachGpxToExistingLink(event, '${plan.id}', ${idx})" /></label>
+                 </div>`;
+      }
+      return `
+        <div class="link-row ${lnk.done ? 'done' : ''}">
+          <div class="link-row-top">
+            <button class="link-check" onclick="toggleLinkDone('${plan.id}', ${idx})" title="Marcar hecha">✓</button>
+            ${hasUrl
+              ? `<a class="link-main" href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener"><span>${escapeHtml(title)}</span></a>`
+              : `<div class="link-main"><span>${escapeHtml(title)}</span></div>`}
+            <span class="plat-badge">${badge}</span>
+          </div>
+          <div class="link-gpx-bar">${gpxBarHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    const comments = Array.isArray(plan.comments) ? plan.comments : [];
+    const commentsHtml = comments.map((c, cIdx) => {
+      const txt = typeof c === 'string' ? c : (c.text || '');
+      return `
+        <div class="comment-item">
+          <span>${escapeHtml(txt)}</span>
+          <button onclick="deleteComment('${plan.id}', ${cIdx})" style="border:none;background:none;color:#94a3b8;cursor:pointer;">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    const catPillsHtml = allResolvedCats.map(c => {
+      const cCol = c.color || '#059669';
+      return `<span class="cat-pill" style="background:${escapeHtml(cCol)}18; color:${escapeHtml(cCol)}; border:1px solid ${escapeHtml(cCol)}44;">${renderCategoryIconHtml(c.emoji || c.id, 14, c.color || "currentColor")} ${escapeHtml(c.name)}</span>`;
+    }).join('');
+    const canFav = hasPlanBeenDoneOnce(plan);
+    const isFav = isPlanFavorite(plan);
+    const isWant = isPlanWantToGo(plan);
+    const customCardBorderStyle = allResolvedCats.length > 1 ? `style="border-left: 4px solid ${escapeHtml(routeColor)};"` : '';
+
+    return `
+      <div class="card site-compact-card status-${st} ${isExpanded ? 'expanded' : ''}" id="card-${plan.id}" ${customCardBorderStyle}>
+        <div class="site-compact-head" onclick="toggleSiteCardExpand('${plan.id}')">
+          <span class="site-compact-cat" style="background:${escapeHtml(routeColor)}22; border:1.5px solid ${escapeHtml(routeColor)};" title="${escapeHtml(compactCatsTitle)}">
+            ${compactEmojiDisplay}
+            ${isFav ? `<span class="pin-flag-badge pin-flag-fav" title="Favorita">✨</span>` : ''}
+            ${isWant ? `<span class="pin-flag-badge pin-flag-want" title="Quiero ir">💥</span>` : ''}
+          </span>
+          <span class="site-compact-name">${escapeHtml(plan.name)}</span>
+          <div class="site-compact-right">
+            <span class="site-compact-count ${st}">${compactCountText}</span>
+            <span class="site-compact-chev">▾</span>
+          </div>
+        </div>
+
+        <div class="site-compact-body">
+          <div class="card-top">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+              ${catPillsHtml}
+              ${plan.altitude ? `<span class="alt-pill">${plan.altitude} m</span>` : ''}
+            </div>
+            <span class="status-pill ${st}">${statusText}</span>
+          </div>
+
+          ${plan.location ? `<div class="site-loc">${escapeHtml(plan.location)}</div>` : ''}
+          ${plan.description ? `<div class="site-desc">${escapeHtml(plan.description)}</div>` : ''}
+
+          ${isValidGpx(plan.gpx) ? `
+            <div class="gpx-strip" style="flex-wrap:wrap;">
+              <span>Track general sin asignar: ${plan.gpx.distanceKm ?? '?'} km · +${plan.gpx.elevationGain || 0} m</span>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                ${links.length > 0 ? `
+                  <select class="radius-pill" onchange="if(this.value !== '') assignLegacyGpxToLink('${plan.id}', Number(this.value))">
+                    <option value="">Asignar a enlace…</option>
+                    ${links.map((l, i) => `<option value="${i}">${escapeHtml((l.label && l.label.trim()) ? l.label.trim() : `Ruta ${i + 1}`)}</option>`).join('')}
+                  </select>` : `
+                  <button type="button" class="radius-pill" onclick="convertLegacyGpxToLink('${plan.id}')">Crear enlace con GPX</button>`}
+                <button type="button" class="radius-pill" onclick="viewPlanGpxOnMap('${plan.id}', -1)">Ver</button>
+                <button type="button" class="radius-pill" style="background:#fee2e2; color:#b91c1c;" onclick="removeLegacyGpx('${plan.id}')" title="Borrar GPX general">✕</button>
+              </div>
+            </div>
+          ` : (isPendingIdbGpx(plan.gpx) ? `<div class="gpx-strip"><span>${plan.gpx._missingIdb ? 'Track general no encontrado en local' : 'Cargando track general GPX…'}</span></div>` : '')}
+
+          <div class="links-list">${linksHtml}</div>
+          <button class="add-variant-btn" onclick="openVariantModal('${plan.id}')">+ Añadir ruta / variante</button>
+
+          <div class="comments-box">
+            <div class="comments-label">COMENTARIOS (${comments.length})</div>
+            ${commentsHtml}
+            <div class="comment-form">
+              <input type="text" id="comm-in-${plan.id}" placeholder="Añadir comentario..." onkeydown="if(event.key==='Enter') addComment('${plan.id}')" />
+              <button onclick="addComment('${plan.id}')">+</button>
+            </div>
+          </div>
+
+          <div class="card-flags-row">
+            <button type="button" class="flag-toggle-btn fav ${isFav ? 'active' : ''} ${canFav ? '' : 'locked'}" title="${canFav ? (isFav ? 'Quitar de favoritas' : 'Marcar como favorita') : 'Haz la ruta al menos 1 vez para marcarla favorita'}" onclick="togglePlanFlag('${plan.id}', 'favorite')">${canFav ? `✨ ${isFav ? 'Favorita ✓' : 'Favorita'}` : 'Favorita'}</button>
+            <button type="button" class="flag-toggle-btn want ${isWant ? 'active' : ''}" onclick="togglePlanFlag('${plan.id}', 'wantToGo')">💥 ${isWant ? 'Quiero ir ✓' : 'Quiero ir'}</button>
+          </div>
+
+          <div class="card-actions">
+            <button class="act-btn" onclick="viewPlanOnMap('${plan.id}')">Mapa</button>
+            <button class="act-btn" onclick="openPlanModal('${plan.id}')">Editar</button>
+            <button class="act-btn del" onclick="deletePlan('${plan.id}')">Borrar</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function getSiteCardSig(plan, catById) {
+    const pCatIds = getPlanCategoryIds(plan);
+    const catsSig = pCatIds.map(cid => {
+      const c = catById.get(cid);
+      return c ? `${c.id}:${c.name}:${c.emoji || ''}:${c.color || ''}` : cid;
+    }).join(',');
+    const linksSig = (Array.isArray(plan.links) ? plan.links : []).map(l => {
+      const g = l && l.gpx;
+      const gSig = isValidGpx(g) ? `G:${g.distanceKm}:${g.elevationGain}:${g.points.length}` : (isPendingIdbGpx(g) ? `P:${g._missingIdb ? 1 : 0}` : '0');
+      return `${l.done ? 1 : 0}:${l.label || ''}:${l.url || ''}:${l.platform || ''}:${gSig}`;
+    }).join(';');
+    const commSig = (Array.isArray(plan.comments) ? plan.comments : []).map(c => typeof c === 'string' ? c : (c.text || '')).join('\x1f');
+    const legGpxSig = isValidGpx(plan.gpx) ? `G:${plan.gpx.distanceKm}:${plan.gpx.elevationGain}` : (isPendingIdbGpx(plan.gpx) ? `P:${plan.gpx._missingIdb ? 1 : 0}` : '0');
+    return [
+      plan.id, plan.name || '', plan.location || '', plan.description || '', plan.altitude ?? '',
+      getPlanStatus(plan), isPlanFavorite(plan) ? 1 : 0, isPlanWantToGo(plan) ? 1 : 0,
+      hasPlanBeenDoneOnce(plan) ? 1 : 0, state.settings.multiCatIcon || '',
+      catsSig, linksSig, commSig, legGpxSig
+    ].join('\x1e');
+  }
+
   function renderSites() {
     syncStatusChipsUI();
     renderCategoryChips();
     applySitesColumnsUI();
-    const q = (document.getElementById('sites-search').value || '').toLowerCase().trim();
+    const searchEl = document.getElementById('sites-search');
     const list = document.getElementById('sites-list');
+    if (!searchEl || !list) return;
+    const q = (searchEl.value || '').toLowerCase().trim();
     const countBadge = document.getElementById('sites-total-count');
     const allCats = getAllCategories();
+    const catById = new Map(allCats.map(c => [c.id, c]));
 
     if (state.plans.length === 0) {
       if (countBadge) countBadge.textContent = '0 rutas';
@@ -5159,7 +5281,7 @@
       if (categoryFilters.size > 0 && !pCatIds.some(cid => categoryFilters.has(cid))) return false;
       if (!doesPlanPassFlags(p, sitesFlagFilters)) return false;
       if (q) {
-        const catNames = pCatIds.map(cid => allCats.find(c => c.id === cid)?.name || '').join(' ');
+        const catNames = pCatIds.map(cid => catById.get(cid)?.name || '').join(' ');
         const hay = `${p.name} ${p.location || ''} ${p.description || ''} ${catNames}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -5177,150 +5299,50 @@
       return;
     }
 
-    list.innerHTML = filtered.map(plan => {
-      const st = getPlanStatus(plan);
-      const pCatIds = getPlanCategoryIds(plan);
-      const planCats = pCatIds.map(cid => allCats.find(c => c.id === cid)).filter(Boolean);
-      const cat = planCats[0] || DEFAULT_CATEGORIES[0];
-      const allResolvedCats = planCats.length > 0 ? planCats : [cat];
-      const routeColor = getEffectiveRouteColor(plan, allResolvedCats);
-      const compactEmojiDisplay = allResolvedCats.length === 1
-        ? renderCategoryIconHtml(allResolvedCats[0].emoji || allResolvedCats[0].id, 18, allResolvedCats[0].color || routeColor)
-        : getMultiCategoryIconHtml(19);
-      const compactCatsTitle = allResolvedCats.map(c => c.name).join(' · ');
-      const links = Array.isArray(plan.links) ? plan.links : [];
-      const doneCount = links.filter(l => l.done).length;
-      const isExpanded = expandedSiteIds.has(plan.id);
+    if (list.querySelector('.empty-state')) {
+      list.innerHTML = '';
+    }
 
-      const compactCountText = links.length > 0
-        ? `${doneCount}/${links.length}`
-        : (st === 'done' ? '✓' : '0');
+    const existingMap = new Map();
+    Array.from(list.children).forEach(el => {
+      if (el.id && el.id.startsWith('card-')) {
+        existingMap.set(el.id.slice(5), el);
+      } else {
+        el.remove();
+      }
+    });
 
-      const statusText = links.length > 0
-        ? `${doneCount}/${links.length} ${links.length === 1 ? 'ruta hecha' : 'rutas hechas'}${st === 'done' ? ' ✓' : ''}`
-        : (st === 'done' ? 'Hecho ✓' : 'Pendiente');
+    const keepIds = new Set(filtered.map(p => p.id));
+    existingMap.forEach((el, id) => {
+      if (!keepIds.has(id)) {
+        el.remove();
+        existingMap.delete(id);
+      }
+    });
 
-      const linksHtml = links.map((lnk, idx) => {
-        const title = lnk.label && lnk.label.trim() ? lnk.label.trim() : `Ruta ${idx + 1}`;
-        const hasUrl = Boolean(lnk.url && lnk.url.trim());
-        const badge = detectPlatformLabel(lnk.platform, lnk.url);
-        const hasGpx = isValidGpx(lnk.gpx);
-        const trackDotColor = lnk.done ? routeColor : '#000000';
-        return `
-          <div class="link-row ${lnk.done ? 'done' : ''}">
-            <div class="link-row-top">
-              <button class="link-check" onclick="toggleLinkDone('${plan.id}', ${idx})" title="Marcar hecha">✓</button>
-              ${hasUrl
-                ? `<a class="link-main" href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener"><span>${escapeHtml(title)}</span></a>`
-                : `<div class="link-main"><span>${escapeHtml(title)}</span></div>`}
-              <span class="plat-badge">${badge}</span>
-            </div>
-            <div class="link-gpx-bar">
-              ${hasGpx
-                ? `<span><span class="link-gpx-dot" style="background:${escapeHtml(trackDotColor)};"></span>${lnk.gpx.distanceKm ?? '?'} km · +${lnk.gpx.elevationGain || 0} m</span>
-                   <div class="link-gpx-actions">
-                     <button type="button" class="link-gpx-btn" onclick="viewPlanGpxOnMap('${plan.id}', ${idx})">Ver trazado</button>
-                     <label class="link-gpx-btn">Cambiar<input type="file" accept=".gpx" hidden onchange="attachGpxToExistingLink(event, '${plan.id}', ${idx})" /></label>
-                     <button type="button" class="link-gpx-btn del" onclick="removeLinkGpx('${plan.id}', ${idx})" title="Quitar GPX">✕</button>
-                   </div>`
-                : `<span style="color:var(--muted); font-weight:600;">Sin GPX</span>
-                   <div class="link-gpx-actions">
-                     <label class="link-gpx-btn">+ GPX<input type="file" accept=".gpx" hidden onchange="attachGpxToExistingLink(event, '${plan.id}', ${idx})" /></label>
-                   </div>`}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const comments = Array.isArray(plan.comments) ? plan.comments : [];
-      const commentsHtml = comments.map((c, cIdx) => {
-        const txt = typeof c === 'string' ? c : (c.text || '');
-        return `
-          <div class="comment-item">
-            <span>${escapeHtml(txt)}</span>
-            <button onclick="deleteComment('${plan.id}', ${cIdx})" style="border:none;background:none;color:#94a3b8;cursor:pointer;">✕</button>
-          </div>
-        `;
-      }).join('');
-
-      const catPillsHtml = allResolvedCats.map(c => {
-        const cCol = c.color || '#059669';
-        return `<span class="cat-pill" style="background:${escapeHtml(cCol)}18; color:${escapeHtml(cCol)}; border:1px solid ${escapeHtml(cCol)}44;">${renderCategoryIconHtml(c.emoji || c.id, 14, c.color || "currentColor")} ${escapeHtml(c.name)}</span>`;
-      }).join('');
-      const canFav = hasPlanBeenDoneOnce(plan);
-      const isFav = isPlanFavorite(plan);
-      const isWant = isPlanWantToGo(plan);
-      const customCardBorderStyle = allResolvedCats.length > 1 ? `style="border-left: 4px solid ${escapeHtml(routeColor)};"` : '';
-
-      return `
-        <div class="card site-compact-card status-${st} ${isExpanded ? 'expanded' : ''}" id="card-${plan.id}" ${customCardBorderStyle}>
-          <div class="site-compact-head" onclick="toggleSiteCardExpand('${plan.id}')">
-            <span class="site-compact-cat" style="background:${escapeHtml(routeColor)}22; border:1.5px solid ${escapeHtml(routeColor)};" title="${escapeHtml(compactCatsTitle)}">
-              ${compactEmojiDisplay}
-              ${isFav ? `<span class="pin-flag-badge pin-flag-fav" title="Favorita">✨</span>` : ''}
-              ${isWant ? `<span class="pin-flag-badge pin-flag-want" title="Quiero ir">💥</span>` : ''}
-            </span>
-            <span class="site-compact-name">${escapeHtml(plan.name)}</span>
-            <div class="site-compact-right">
-              <span class="site-compact-count ${st}">${compactCountText}</span>
-              <span class="site-compact-chev">▾</span>
-            </div>
-          </div>
-
-          <div class="site-compact-body">
-            <div class="card-top">
-              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-                ${catPillsHtml}
-                ${plan.altitude ? `<span class="alt-pill">${plan.altitude} m</span>` : ''}
-              </div>
-              <span class="status-pill ${st}">${statusText}</span>
-            </div>
-
-            ${plan.location ? `<div class="site-loc">${escapeHtml(plan.location)}</div>` : ''}
-            ${plan.description ? `<div class="site-desc">${escapeHtml(plan.description)}</div>` : ''}
-
-            ${isValidGpx(plan.gpx) ? `
-              <div class="gpx-strip" style="flex-wrap:wrap;">
-                <span>Track general sin asignar: ${plan.gpx.distanceKm ?? '?'} km · +${plan.gpx.elevationGain || 0} m</span>
-                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                  ${links.length > 0 ? `
-                    <select class="radius-pill" onchange="if(this.value !== '') assignLegacyGpxToLink('${plan.id}', Number(this.value))">
-                      <option value="">Asignar a enlace…</option>
-                      ${links.map((l, i) => `<option value="${i}">${escapeHtml((l.label && l.label.trim()) ? l.label.trim() : `Ruta ${i + 1}`)}</option>`).join('')}
-                    </select>` : `
-                    <button type="button" class="radius-pill" onclick="convertLegacyGpxToLink('${plan.id}')">Crear enlace con GPX</button>`}
-                  <button type="button" class="radius-pill" onclick="viewPlanGpxOnMap('${plan.id}', -1)">Ver</button>
-                  <button type="button" class="radius-pill" style="background:#fee2e2; color:#b91c1c;" onclick="removeLegacyGpx('${plan.id}')" title="Borrar GPX general">✕</button>
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="links-list">${linksHtml}</div>
-            <button class="add-variant-btn" onclick="openVariantModal('${plan.id}')">+ Añadir ruta / variante</button>
-
-            <div class="comments-box">
-              <div class="comments-label">COMENTARIOS (${comments.length})</div>
-              ${commentsHtml}
-              <div class="comment-form">
-                <input type="text" id="comm-in-${plan.id}" placeholder="Añadir comentario..." onkeydown="if(event.key==='Enter') addComment('${plan.id}')" />
-                <button onclick="addComment('${plan.id}')">+</button>
-              </div>
-            </div>
-
-            <div class="card-flags-row">
-              <button type="button" class="flag-toggle-btn fav ${isFav ? 'active' : ''} ${canFav ? '' : 'locked'}" title="${canFav ? (isFav ? 'Quitar de favoritas' : 'Marcar como favorita') : 'Haz la ruta al menos 1 vez para marcarla favorita'}" onclick="togglePlanFlag('${plan.id}', 'favorite')">${canFav ? `✨ ${isFav ? 'Favorita ✓' : 'Favorita'}` : 'Favorita'}</button>
-              <button type="button" class="flag-toggle-btn want ${isWant ? 'active' : ''}" onclick="togglePlanFlag('${plan.id}', 'wantToGo')">💥 ${isWant ? 'Quiero ir ✓' : 'Quiero ir'}</button>
-            </div>
-
-            <div class="card-actions">
-              <button class="act-btn" onclick="viewPlanOnMap('${plan.id}')">Mapa</button>
-              <button class="act-btn" onclick="openPlanModal('${plan.id}')">Editar</button>
-              <button class="act-btn del" onclick="deletePlan('${plan.id}')">Borrar</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
+    const tmp = document.createElement('div');
+    filtered.forEach((plan, idx) => {
+      const sig = getSiteCardSig(plan, catById);
+      let cardEl = existingMap.get(plan.id);
+      if (!cardEl || cardEl.dataset.sig !== sig) {
+        tmp.innerHTML = buildSiteCardHtml(plan, catById);
+        const newEl = tmp.firstElementChild;
+        newEl.dataset.sig = sig;
+        if (cardEl) {
+          list.replaceChild(newEl, cardEl);
+        } else {
+          const refNode = list.children[idx] || null;
+          list.insertBefore(newEl, refNode);
+        }
+        cardEl = newEl;
+      } else {
+        cardEl.classList.toggle('expanded', expandedSiteIds.has(plan.id));
+        const refNode = list.children[idx] || null;
+        if (refNode !== cardEl) {
+          list.insertBefore(cardEl, refNode);
+        }
+      }
+    });
   }
 
   function toggleLinkDone(planId, linkIdx) {
@@ -5620,6 +5642,7 @@
     if (shouldOpen) {
       document.getElementById('ic-name').value = '';
       document.getElementById('ic-emoji').value = 'chincheta';
+      syncInlineEmojiHighlight('chincheta');
       inlineCatColor = '#059669';
       renderCategoryPickers();
       setTimeout(() => document.getElementById('ic-name').focus(), 60);
@@ -5628,6 +5651,8 @@
 
   function syncInlineEmojiHighlight(val) {
     const trimmed = (val || '').trim();
+    const prev = document.getElementById('ic-emoji-preview');
+    if (prev) prev.innerHTML = renderCategoryIconHtml(trimmed || 'chincheta', 20, '#0f452b');
     document.querySelectorAll('#ic-emoji-presets .emoji-opt').forEach(b => {
       const matchIc = getCategoryIconByKeyOrEmoji(trimmed); b.classList.toggle('active', b.dataset.emoji === trimmed || (matchIc && b.dataset.emoji === matchIc.id));
     });
@@ -5635,6 +5660,8 @@
 
   function pickInlineEmoji(emoji, btn) {
     document.getElementById('ic-emoji').value = emoji;
+    const prev = document.getElementById('ic-emoji-preview');
+    if (prev) prev.innerHTML = renderCategoryIconHtml(emoji || 'chincheta', 20, '#0f452b');
     document.querySelectorAll('#ic-emoji-presets .emoji-opt').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
   }
@@ -5759,6 +5786,8 @@
 
   function syncManagerEmojiHighlight(val) {
     const trimmed = (val || '').trim();
+    const prev = document.getElementById('cm-emoji-preview');
+    if (prev) prev.innerHTML = renderCategoryIconHtml(trimmed || 'chincheta', 20, '#0f452b');
     document.querySelectorAll('#cm-emoji-presets .emoji-opt').forEach(b => {
       const matchIc = getCategoryIconByKeyOrEmoji(trimmed); b.classList.toggle('active', b.dataset.emoji === trimmed || (matchIc && b.dataset.emoji === matchIc.id));
     });
@@ -5766,6 +5795,8 @@
 
   function pickManagerEmoji(emoji, btn) {
     document.getElementById('cm-emoji').value = emoji;
+    const prev = document.getElementById('cm-emoji-preview');
+    if (prev) prev.innerHTML = renderCategoryIconHtml(emoji || 'chincheta', 20, '#0f452b');
     document.querySelectorAll('#cm-emoji-presets .emoji-opt').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
   }
@@ -6287,20 +6318,37 @@
   }
 
   /* ---------------- JSON BACKUP & RESTORE ---------------- */
+  function cleanGpxForExport(gpx) {
+    if (!isValidGpx(gpx)) return null;
+    const out = { ...gpx };
+    delete out._inIdb;
+    delete out._missingIdb;
+    delete out.pointCount;
+    return out;
+  }
+
   function buildExportPayload() {
+    const cleanPlans = (state.plans || []).map(p => ({
+      ...p,
+      links: Array.isArray(p.links)
+        ? p.links.map(l => ({ ...l, gpx: cleanGpxForExport(l && l.gpx) }))
+        : [],
+      gpx: cleanGpxForExport(p.gpx)
+    }));
     return JSON.stringify({
       app: 'MendiGo',
       version: 11,
       exportedAt: new Date().toISOString(),
       settings: state.settings,
       categories: state.categories,
-      plans: state.plans,
+      plans: cleanPlans,
       savedItineraries: Array.isArray(state.savedItineraries) ? state.savedItineraries : [],
       itineraryIds: Array.isArray(itineraryIds) ? itineraryIds : []
     }, null, 2);
   }
 
-  function copyJsonBackup() {
+  async function copyJsonBackup() {
+    if (gpxHydrationPromise && !gpxHydrated) await gpxHydrationPromise;
     const jsonStr = buildExportPayload();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(jsonStr)
@@ -6321,7 +6369,8 @@
     showToast('JSON copiado');
   }
 
-  function downloadJsonBackup() {
+  async function downloadJsonBackup() {
+    if (gpxHydrationPromise && !gpxHydrated) await gpxHydrationPromise;
     const jsonStr = buildExportPayload();
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -6574,14 +6623,13 @@
   function toggleRouletteCategory(catId) {
     const allCats = getAllCategories();
     if (rouletteCategories === null) {
-      rouletteCategories = new Set(allCats.map(c => c.id));
-    }
-    if (rouletteCategories.has(catId)) {
+      rouletteCategories = new Set([catId]);
+    } else if (rouletteCategories.has(catId)) {
       rouletteCategories.delete(catId);
     } else {
       rouletteCategories.add(catId);
     }
-    if (rouletteCategories.size === allCats.length) {
+    if (rouletteCategories.size === 0 || rouletteCategories.size === allCats.length) {
       rouletteCategories = null;
     }
     onRouletteFilterChange();
@@ -9127,6 +9175,7 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
     renderItinerary();
     renderMultiDayBuilder();
     renderSavedItineraries();
+    gpxHydrationPromise = hydrateAndMigrateGpxFromIDB();
   });
 
   if ('serviceWorker' in navigator) {
