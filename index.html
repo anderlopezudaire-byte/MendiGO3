@@ -13,6 +13,8 @@
   <link rel="apple-touch-icon" href="logo.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="" defer></script>
   <style>
     
 
@@ -51,6 +53,43 @@
     .view.active { display: block; }
     #view-map { overflow: hidden; padding-bottom: 0; }
     #map { width: 100%; height: 100%; z-index: 1; }
+    #map-3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: none;
+      --drop-stroke-w: 3.5px;
+      --drop-shadow-alpha: 0.23;
+    }
+    .maplibregl-popup-content {
+      border-radius: 16px !important;
+      box-shadow: var(--shadow-md) !important;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px !important;
+      font-family: inherit !important;
+    }
+    .maplibregl-popup-close-button {
+      font-size: 16px;
+      padding: 4px 8px;
+      color: var(--muted);
+    }
+    .maplibregl-ctrl-group {
+      border: 1px solid rgba(15, 69, 43, 0.14) !important;
+      border-radius: 13px !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm) !important;
+    }
+    .maplibregl-ctrl-bottom-right {
+      bottom: 12px;
+      right: 10px;
+    }
+    .maplibregl-ctrl-attrib {
+      font-size: 9.5px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+    }
 
     /* MAP PLACE SEARCH BAR */
     .map-search-wrap {
@@ -196,7 +235,74 @@ border-radius: 18px;
     .dist-badge { font-weight: 800; font-size: 11.5px; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
 
     /* BOTTOM NAV */
-    nav.bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 1000; flex-shrink: 0; }
+    nav.bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 1000; flex-shrink: 0; }
+    .nav-item { position: relative; }
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 18px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .nav-badge.visible { display: flex; }
+
+    /* LINKS INBOX VIEW */
+    .links-toolbar { display: flex; flex-direction: column; gap: 8px; }
+    .links-add-row { display: flex; flex-direction: column; gap: 8px; }
+    .links-add-actions { display: flex; gap: 8px; }
+    .links-list { display: flex; flex-direction: column; gap: 10px; }
+    .link-inbox-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .link-inbox-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .link-inbox-title { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.3; word-break: break-word; }
+    .link-source-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .link-inbox-url {
+      font-size: 12px;
+      color: #0284c7;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .link-inbox-url:hover { text-decoration: underline; }
+    .link-inbox-note { font-size: 12px; color: #475569; line-height: 1.35; white-space: pre-wrap; }
+    .link-inbox-meta { font-size: 11px; color: #94a3b8; }
+    .link-inbox-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+    .link-inbox-empty {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      padding: 28px 16px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
     .nav-item { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
     .nav-item .nav-ico { font-size: 19px; line-height: 1.1; }
     
@@ -760,6 +866,39 @@ border-radius: 18px;
       width: 100%; max-width: 100%; min-width: 0;
     }
     .field select { text-overflow: ellipsis; overflow: hidden; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .setting-row label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #2f3c34;
+      cursor: pointer;
+      flex: 1;
+      line-height: 1.25;
+    }
+    .setting-row label small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .setting-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
     .grid-2 > * { min-width: 0; max-width: 100%; }
 
@@ -2265,6 +2404,14 @@ border-radius: 18px;
           <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6-11 4.2 7L16.5 10.5 21 19H3z"/><path d="M6.7 12.6 9.3 14l2.2-1.4"/></svg></span>
           <span class="map-pill-label">Topo</span>
         </button>
+        <button class="map-pill-btn" onclick="toggle3DMap()" id="map-3d-btn" title="Alternar mapa 3D con relieve (MapLibre)">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
+          <span class="map-pill-label">3D</span>
+        </button>
+        <button class="map-pill-btn" onclick="cycleTerrainExaggeration()" id="map-3d-exag-btn" style="display:none;" title="Exageración vertical del relieve 3D">
+          <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6-11 4.2 7L16.5 10.5 21 19H3z"/><line x1="12" y1="3" x2="12" y2="7"/><polyline points="9.5 5 12 2.5 14.5 5"/></svg></span>
+          <span class="map-pill-label">1.4×</span>
+        </button>
         <button class="map-pill-btn" onclick="fitAllPins()">
           <span class="map-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="22"/><line x1="2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="22" y2="12"/></svg></span>
           <span class="map-pill-label">Centrar</span>
@@ -2328,6 +2475,7 @@ border-radius: 18px;
 
       <!-- Map Canvas -->
       <div id="map"></div>
+      <div id="map-3d"></div>
 
       <!-- Empty Map Quick Banner -->
       <div id="map-empty-banner" style="display:none; position:absolute; bottom:16px; left:12px; right:12px; z-index:780;">
@@ -2788,6 +2936,31 @@ border-radius: 18px;
   </main>
 
   <!-- BOTTOM NAVIGATION -->
+    <!-- 5. LINKS INBOX VIEW -->
+    <section id="view-links" class="view">
+      <div class="container">
+        <div class="card links-toolbar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:17px;">Enlaces guardados</h2>
+              <div style="font-size:12px;color:#64748b;margin-top:2px;">Bandeja de links compartidos listos para convertir en plan</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearInboxLinks()" id="btn-clear-inbox" style="display:none;">Vaciar</button>
+          </div>
+          <div class="links-add-row">
+            <input type="url" id="inbox-new-url" class="search-input" placeholder="Pega un enlace (Instagram, TikTok, Wikiloc, Web...)">
+            <input type="text" id="inbox-new-title" class="search-input" placeholder="Título opcional">
+            <input type="text" id="inbox-new-note" class="search-input" placeholder="Nota opcional">
+            <div class="links-add-actions">
+              <button type="button" class="btn btn-primary" onclick="addManualInboxLink()" style="flex:1;">Guardar enlace</button>
+            </div>
+          </div>
+          <input type="search" id="inbox-search" class="search-input" placeholder="Buscar en enlaces guardados..." oninput="renderInboxLinks()">
+        </div>
+        <div id="links-inbox-list" class="links-list" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
   <nav class="bottom-nav">
     <button class="nav-item active" data-tab="map" onclick="switchTab('map')">
       <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
@@ -2804,6 +2977,11 @@ border-radius: 18px;
     <button class="nav-item" data-tab="itinerary" onclick="switchTab('itinerary')">
       <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
       <span>Itinerario</span>
+    </button>
+    <button class="nav-item" data-tab="links" onclick="switchTab('links')">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <span>Enlaces</span>
+      <span id="nav-links-badge" class="nav-badge">0</span>
     </button>
   </nav>
 
@@ -2960,6 +3138,10 @@ border-radius: 18px;
           </select>
         </div>
       </div>
+      <div class="setting-row">
+        <label for="toggle-far-zoom">Simplificar a puntos al alejar<small>Usa puntos circulares ligeros en zoom ≤ 7</small></label>
+        <input type="checkbox" id="toggle-far-zoom" checked onchange="updateSettings()" />
+      </div>
       <div class="field">
         <label>Sonido en la ruleta</label>
         <select id="s-sound" onchange="updateSettings()">
@@ -3035,22 +3217,6 @@ border-radius: 18px;
         </div>
       </div>
       <div class="field">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-          <label style="margin:0;">Rutas con varias categorías (+1)</label>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar icono SVG creado por defecto">↺ Icono</button>
-            <button type="button" class="radius-pill" onclick="resetMultiCategoryColor()" title="Volver al morado por defecto">↺ Morado</button>
-          </div>
-        </div>
-        <div class="route-color-box">
-          <div id="s-multicat-preview" style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:700;"></div>
-          <div style="font-size:11px; font-weight:800; color:var(--muted);">Color:</div>
-          <div class="color-picker-row" id="s-multicat-presets"></div>
-          <div style="font-size:11px; font-weight:800; color:var(--muted); margin-top:2px;">Icono SVG (por defecto: creado MendiGo):</div>
-          <div class="emoji-picker-row" id="s-multicat-emoji-presets" style="max-height:84px;"></div>
-        </div>
-      </div>
-      <div class="field">
         <label>API Key de Gemini (opcional, para potenciar IA de itinerarios)</label>
         <input type="password" id="s-apikey" placeholder="Dejar vacío para usar motor inteligente integrado" onchange="updateSettings()" />
       </div>
@@ -3072,15 +3238,17 @@ border-radius: 18px;
 
       <div style="background:#f7f4fc; border:1.5px solid #dcd3f2; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:7px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:800; color:#5a3394;">Icono y color si tiene +1 categoría</span>
+          <span style="font-size:12px; font-weight:800; color:#5a3394;">Rutas con varias categorías (+1)</span>
           <div style="display:flex; gap:4px;">
             <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar icono SVG creado por defecto">↺ Icono</button>
             <button type="button" class="radius-pill" onclick="resetMultiCategoryColor()" title="Volver al morado por defecto">↺ Morado</button>
           </div>
         </div>
         <div id="cm-multicat-preview" style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:700; color:#4a2c78;"></div>
+        <div style="font-size:11px; font-weight:800; color:var(--muted);">Color:</div>
         <div class="color-picker-row" id="cm-multicat-presets"></div>
-        <div class="emoji-picker-row" id="cm-multicat-emoji-presets" style="max-height:78px;"></div>
+        <div style="font-size:11px; font-weight:800; color:var(--muted); margin-top:2px;">Icono SVG (por defecto: creado MendiGo):</div>
+        <div class="emoji-picker-row" id="cm-multicat-emoji-presets" style="max-height:84px;"></div>
       </div>
 
       <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
@@ -3148,6 +3316,7 @@ border-radius: 18px;
     settings: {
       pinSize: 24,
       showPinLabels: false,
+      farZoomDots: true,
       defaultTile: 'topo',
       startTab: 'map',
       startCenter: 'fit_all',
@@ -3681,8 +3850,9 @@ border-radius: 18px;
     if (typeof drawWheel === 'function') drawWheel();
     if (searchedPlace && !rouletteMapPickerActive) renderNearbyDrawer();
     if (rouletteMapPickerActive) updateRouletteMapPickerUI();
-    if (reopenPopup && mapMarkersById[planId]) {
-      mapMarkersById[planId].openPopup();
+    if (reopenPopup) {
+      if (is3DMode && map3d) openPlan3DPopup(planId);
+      else if (mapMarkersById[planId]) mapMarkersById[planId].openPopup();
     }
     if (flagKey === 'favorite') {
       showToast(plan.favorite ? '✨ Añadida a favoritas' : 'Quitada de favoritas');
@@ -3921,7 +4091,10 @@ border-radius: 18px;
 
     if (tab === 'map') {
       renderMapFilterPanel();
-      setTimeout(() => { if (map) map.invalidateSize(); }, 60);
+      setTimeout(() => {
+        if (is3DMode && map3d) map3d.resize();
+        else if (map) map.invalidateSize();
+      }, 60);
     } else if (tab === 'sites') {
       renderSites();
     } else if (tab === 'roulette') {
@@ -3929,6 +4102,8 @@ border-radius: 18px;
       drawWheel();
     } else if (tab === 'itinerary') {
       renderItinerary();
+    } else if (tab === 'links') {
+      renderInboxLinks();
     }
   }
 
@@ -4080,7 +4255,9 @@ border-radius: 18px;
   /* ---------------- MAP & PLACE SEARCH ---------------- */
   function isFarZoomMode() {
     if (!map) return false;
+    const farZoomEnabled = state.settings.farZoomDots !== false;
     return (
+      farZoomEnabled &&
       map.getZoom() <= FAR_ZOOM_THRESHOLD &&
       !state.settings.showPinLabels &&
       !rouletteMapPickerActive &&
@@ -4203,6 +4380,7 @@ border-radius: 18px;
     currentTileKey = order[(order.indexOf(currentTileKey) + 1) % order.length];
     tileLayers[currentTileKey].addTo(map);
     updateTileButtonLabel();
+    if (is3DMode && map3d) updateMap3DBaseLayer();
   }
 
   const TILE_LAYER_ICONS = {
@@ -4222,6 +4400,652 @@ border-radius: 18px;
     else btn.textContent = txt;
     const svgEl = btn.querySelector('.map-pill-ico svg');
     if (svgEl) svgEl.innerHTML = TILE_LAYER_ICONS[currentTileKey] || TILE_LAYER_ICONS.topo;
+  }
+
+  /* ---------------- MAP 3D (MAPLIBRE GL JS) ---------------- */
+  let is3DMode = false;
+  let map3d = null;
+  let map3dReady = false;
+  let map3dMarkersById = {};
+  let map3dMarkerSigById = {};
+  let map3dItinBadgeMarkers = [];
+  let map3dRadiusCenterMarker = null;
+  let map3dActivePopup = null;
+  let map3dActivePopupPlanId = null;
+  let map3dTerrainExag = 1.4;
+  const MAP3D_EXAG_STEPS = [1.0, 1.4, 2.0];
+
+  function buildMap3DStyle() {
+    return {
+      version: 8,
+      sources: {
+        'terrain-dem': {
+          type: 'raster-dem',
+          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+          encoding: 'terrarium',
+          tileSize: 256,
+          maxzoom: 15,
+          attribution: 'DEM © Mapzen / AWS'
+        },
+        'base-topo': {
+          type: 'raster',
+          tiles: [
+            'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'
+          ],
+          tileSize: 256,
+          maxzoom: 17,
+          attribution: '© OpenTopoMap'
+        },
+        'base-osm': {
+          type: 'raster',
+          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '© OpenStreetMap'
+        },
+        'base-sat': {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 18,
+          attribution: '© Esri'
+        },
+        'base-light': {
+          type: 'raster',
+          tiles: [
+            'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '© OpenStreetMap © CARTO'
+        }
+      },
+      layers: [
+        { id: 'bg', type: 'background', paint: { 'background-color': '#dce8f0' } },
+        { id: 'layer-topo', type: 'raster', source: 'base-topo', layout: { visibility: currentTileKey === 'topo' ? 'visible' : 'none' } },
+        { id: 'layer-osm', type: 'raster', source: 'base-osm', layout: { visibility: currentTileKey === 'osm' ? 'visible' : 'none' } },
+        { id: 'layer-sat', type: 'raster', source: 'base-sat', layout: { visibility: currentTileKey === 'sat' ? 'visible' : 'none' } },
+        { id: 'layer-light', type: 'raster', source: 'base-light', layout: { visibility: currentTileKey === 'light' ? 'visible' : 'none' } }
+      ]
+    };
+  }
+
+  function clearMap3DPopup() {
+    if (map3dActivePopup) {
+      const old = map3dActivePopup;
+      map3dActivePopup = null;
+      old.remove();
+    }
+    if (map3dActivePopupPlanId && map3dMarkersById[map3dActivePopupPlanId]) {
+      const prevEl = map3dMarkersById[map3dActivePopupPlanId].getElement();
+      const prevWrap = prevEl && prevEl.querySelector('.mendigo-drop-wrap');
+      if (prevWrap) prevWrap.classList.remove('is-selected');
+    }
+    map3dActivePopupPlanId = null;
+  }
+
+  function initMap3D() {
+    if (map3d) return;
+    const c = map ? map.getCenter() : { lat: 42.85, lng: -1.5 };
+    // Ajuste de escala entre Leaflet (256px) y MapLibre (512px)
+    const mlZoom = Math.max(2, Math.min(16, (map ? map.getZoom() : 8) - 1));
+
+    map3d = new maplibregl.Map({
+      container: 'map-3d',
+      style: buildMap3DStyle(),
+      center: [c.lng, c.lat],
+      zoom: mlZoom,
+      pitch: 56,
+      bearing: 0,
+      maxPitch: 75,
+      attributionControl: true
+    });
+
+    map3d.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true, showZoom: true }),
+      'bottom-right'
+    );
+
+    map3d.on('load', () => {
+      map3dReady = true;
+      map3d.setTerrain({ source: 'terrain-dem', exaggeration: map3dTerrainExag });
+      try {
+        if (typeof map3d.setSky === 'function') {
+          map3d.setSky({ 'sky-color': '#88c6f8', 'horizon-color': '#e9f3f8', 'fog-color': '#e9f3f8' });
+        }
+      } catch (_) {}
+
+      const emptyFc = { type: 'FeatureCollection', features: [] };
+
+      // Radio ruleta 3D
+      map3d.addSource('radius-3d', { type: 'geojson', data: emptyFc });
+      map3d.addLayer({
+        id: 'radius-3d-fill',
+        type: 'fill',
+        source: 'radius-3d',
+        paint: { 'fill-color': '#2563eb', 'fill-opacity': 0.12 }
+      });
+      map3d.addLayer({
+        id: 'radius-3d-line',
+        type: 'line',
+        source: 'radius-3d',
+        paint: { 'line-color': '#2563eb', 'line-width': 2.5, 'line-dasharray': [2, 2] }
+      });
+
+      // Tracks GPX 3D (se proyectan automáticamente sobre la montaña)
+      map3d.addSource('gpx-3d', { type: 'geojson', data: emptyFc });
+      map3d.addLayer({
+        id: 'gpx-3d-casing',
+        type: 'line',
+        source: 'gpx-3d',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 6.5, 'line-opacity': 0.72 }
+      });
+      map3d.addLayer({
+        id: 'gpx-3d-lines',
+        type: 'line',
+        source: 'gpx-3d',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 0.96 }
+      });
+
+      // Itinerarios guardados 3D
+      map3d.addSource('itin-3d', { type: 'geojson', data: emptyFc });
+      map3d.addLayer({
+        id: 'itin-3d-casing',
+        type: 'line',
+        source: 'itin-3d',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 7.5, 'line-opacity': 0.85, 'line-dasharray': [1, 2.2] }
+      });
+      map3d.addLayer({
+        id: 'itin-3d-lines',
+        type: 'line',
+        source: 'itin-3d',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 4.5, 'line-opacity': 0.98, 'line-dasharray': [1, 2.2] }
+      });
+
+      map3d.on('click', 'gpx-3d-lines', (e) => {
+        if (!e.features || !e.features.length) return;
+        const p = e.features[0].properties || {};
+        clearMap3DPopup();
+        const html = `
+          <div style="min-width:170px; font-family:inherit;">
+            <div style="font-weight:800; font-size:13px; margin-bottom:2px;">${escapeHtml(p.planName || '')}</div>
+            <div style="font-size:11.5px; color:#334155; font-weight:700; margin-bottom:3px;">${escapeHtml(p.linkLabel || '')}</div>
+            <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">
+              ${escapeHtml(String(p.distanceKm ?? '?'))} km · +${escapeHtml(String(p.elevationGain || 0))} m · ${escapeHtml(p.statusLabel || '')}
+            </div>
+            <button onclick="openPlanInSites('${escapeHtml(p.planId || '')}')" style="width:100%; padding:5px; border:none; border-radius:7px; background:#0f452b; color:#fff; font-weight:700; font-size:11.5px; cursor:pointer;">Ver ficha y enlace</button>
+          </div>
+        `;
+        const popup = new maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat).setHTML(html).addTo(map3d);
+        map3dActivePopup = popup;
+        popup.on('close', () => { if (map3dActivePopup === popup) map3dActivePopup = null; });
+      });
+
+      map3d.on('click', 'itin-3d-lines', (e) => {
+        if (!e.features || !e.features.length) return;
+        const p = e.features[0].properties || {};
+        clearMap3DPopup();
+        const html = `
+          <div style="min-width:185px; font-family:inherit;">
+            <div style="font-weight:800; font-size:12.5px; color:${escapeHtml(p.color || '#0f452b')}; margin-bottom:3px;">${escapeHtml(p.headerTxt || '')}</div>
+            <div style="font-size:12px; font-weight:700; margin-bottom:3px;">${escapeHtml(p.fromName || '')} → ${escapeHtml(p.toName || '')}</div>
+            <div style="font-size:11.5px; color:#5b6960;">${escapeHtml(p.modeTxt || '')}</div>
+          </div>
+        `;
+        const popup = new maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat).setHTML(html).addTo(map3d);
+        map3dActivePopup = popup;
+        popup.on('close', () => { if (map3dActivePopup === popup) map3dActivePopup = null; });
+      });
+
+      ['gpx-3d-lines', 'itin-3d-lines'].forEach(layerId => {
+        map3d.on('mouseenter', layerId, () => { map3d.getCanvas().style.cursor = 'pointer'; });
+        map3d.on('mouseleave', layerId, () => { map3d.getCanvas().style.cursor = ''; });
+      });
+
+      applyDropCssVars();
+      renderMap3DData();
+      renderMap3DItineraryOverlay();
+    });
+
+    map3d.on('contextmenu', (e) => {
+      if (rouletteMapPickerActive || itinMapPickerActive) return;
+      openPlanModal(null, e.lngLat.lat, e.lngLat.lng);
+    });
+
+    map3d.on('click', (e) => {
+      if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest && e.originalEvent.target.closest('.maplibregl-marker')) return;
+      if (rouletteMapPickerActive && roulettePickerSubMode === 'radius') {
+        rouletteRadiusCenter = {
+          lat: e.lngLat.lat,
+          lng: e.lngLat.lng,
+          name: `${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)}`
+        };
+        drawRouletteRadiusOverlay();
+        renderMap3DData();
+        updateRouletteMapPickerUI();
+      }
+    });
+  }
+
+  function toggle3DMap() {
+    if (typeof maplibregl === 'undefined') {
+      showToast('MapLibre aún cargando o sin conexión');
+      return;
+    }
+
+    is3DMode = !is3DMode;
+    const map2dEl = document.getElementById('map');
+    const map3dEl = document.getElementById('map-3d');
+    const btn = document.getElementById('map-3d-btn');
+    const exagBtn = document.getElementById('map-3d-exag-btn');
+
+    if (btn) btn.classList.toggle('filtered-active', is3DMode);
+    if (exagBtn) exagBtn.style.display = is3DMode ? 'flex' : 'none';
+
+    if (is3DMode) {
+      map2dEl.style.display = 'none';
+      map3dEl.style.display = 'block';
+      try {
+        if (!map3d) {
+          initMap3D();
+        } else {
+          const c = map.getCenter();
+          const mlZoom = Math.max(2, Math.min(16, map.getZoom() - 1));
+          map3d.resize();
+          map3d.jumpTo({ center: [c.lng, c.lat], zoom: mlZoom, pitch: 56 });
+          updateMap3DBaseLayer();
+          renderMap3DData();
+          renderMap3DItineraryOverlay();
+        }
+      } catch (err) {
+        console.error('Error iniciando MapLibre 3D:', err);
+        is3DMode = false;
+        map3dEl.style.display = 'none';
+        map2dEl.style.display = 'block';
+        if (btn) btn.classList.remove('filtered-active');
+        if (exagBtn) exagBtn.style.display = 'none';
+        showToast('Tu navegador no pudo iniciar WebGL para 3D');
+      }
+    } else {
+      clearMap3DPopup();
+      if (map3d) {
+        const c = map3d.getCenter();
+        const lfZoom = Math.max(3, Math.min(18, Math.round(map3d.getZoom() + 1)));
+        map.setView([c.lat, c.lng], lfZoom, { animate: false });
+      }
+      map3dEl.style.display = 'none';
+      map2dEl.style.display = 'block';
+      setTimeout(() => { if (map) map.invalidateSize(); }, 50);
+    }
+  }
+
+  function cycleTerrainExaggeration() {
+    if (!map3d || !map3dReady) return;
+    const idx = MAP3D_EXAG_STEPS.indexOf(map3dTerrainExag);
+    map3dTerrainExag = MAP3D_EXAG_STEPS[(idx + 1) % MAP3D_EXAG_STEPS.length];
+    map3d.setTerrain({ source: 'terrain-dem', exaggeration: map3dTerrainExag });
+    const lbl = document.querySelector('#map-3d-exag-btn .map-pill-label');
+    if (lbl) lbl.textContent = `${String(map3dTerrainExag).replace('.0', '')}×`;
+    showToast(`Relieve 3D: ${map3dTerrainExag}×`);
+  }
+
+  function updateMap3DBaseLayer() {
+    if (!map3d || !map3dReady) return;
+    ['topo', 'osm', 'sat', 'light'].forEach(k => {
+      if (map3d.getLayer(`layer-${k}`)) {
+        map3d.setLayoutProperty(`layer-${k}`, 'visibility', k === currentTileKey ? 'visible' : 'none');
+      }
+    });
+  }
+
+  function openPlan3DPopup(planId) {
+    if (!map3d) return;
+    const plan = state.plans.find(p => p.id === planId);
+    if (!plan) return;
+    clearMap3DPopup();
+
+    const allCats = getAllCategories();
+    const planCats = getPlanCategoryIds(plan).map(cid => allCats.find(c => c.id === cid)).filter(Boolean);
+    const links = Array.isArray(plan.links) ? plan.links : [];
+    const linksCount = links.length;
+    const doneCount = links.filter(l => l.done).length;
+    const canFav = hasPlanBeenDoneOnce(plan);
+    const isFav = isPlanFavorite(plan);
+    const isWant = isPlanWantToGo(plan);
+    const catsText = planCats.map(c => `${renderCategoryIconHtml(c.emoji || c.id, 14, c.color || 'currentColor')} ${escapeHtml(c.name)}`).join(' · ');
+    const flagMarks = getPlanFlagMarksHtml(plan);
+
+    const popupHtml = `
+      <div style="min-width:185px; font-family:inherit;">
+        <div style="font-weight:800; font-size:14px; margin-bottom:2px;">${escapeHtml(plan.name)}${flagMarks ? ` ${flagMarks}` : ''}</div>
+        ${catsText ? `<div style="font-size:11px; font-weight:700; color:#0f452b; margin-bottom:3px;">${catsText}</div>` : ''}
+        <div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">${escapeHtml(plan.location || '')}</div>
+        <div style="font-size:11.5px; font-weight:700; margin-bottom:7px;">
+          Estado: ${doneCount}/${linksCount} rutas hechas ${plan.altitude ? `· ${plan.altitude}m` : ''}
+        </div>
+        <div style="display:flex; gap:5px; margin-bottom:7px;">
+          <button onclick="togglePlanFlag('${plan.id}', 'favorite', true)" title="${canFav ? (isFav ? 'Quitar de favoritas' : 'Marcar como favorita') : 'Haz la ruta al menos 1 vez para marcarla favorita'}" style="flex:1; padding:5px 4px; border-radius:7px; border:1px ${canFav ? 'solid' : 'dashed'} ${isFav ? '#eab308' : '#cbd5e1'}; background:${isFav ? '#fef9c3' : (canFav ? '#f8fafc' : '#f1f5f9')}; color:${isFav ? '#854d0e' : (canFav ? '#475569' : '#94a3b8')}; opacity:${canFav ? '1' : '0.72'}; font-size:11px; font-weight:800; cursor:${canFav ? 'pointer' : 'not-allowed'};">${canFav ? `✨ ${isFav ? 'Favorita ✓' : 'Favorita'}` : 'Favorita'}</button>
+          <button onclick="togglePlanFlag('${plan.id}', 'wantToGo', true)" style="flex:1; padding:5px 4px; border-radius:7px; border:1px solid ${isWant ? '#f97316' : '#cbd5e1'}; background:${isWant ? '#ffedd5' : '#f8fafc'}; color:${isWant ? '#9a3412' : '#475569'}; font-size:11px; font-weight:800; cursor:pointer;">💥 ${isWant ? 'Quiero ir ✓' : 'Quiero ir'}</button>
+        </div>
+        <button onclick="openPlanInSites('${plan.id}')" style="width:100%; padding:6px; border:none; border-radius:8px; background:#0f452b; color:#fff; font-weight:700; cursor:pointer;">
+          Ver ficha y enlaces
+        </button>
+      </div>
+    `;
+
+    const pOffset = (state.settings.pinStyle === 'anillo' || state.settings.pinStyle === 'punto') ? 38 : 22;
+    const popup = new maplibregl.Popup({ offset: pOffset }).setLngLat([plan.lng, plan.lat]).setHTML(popupHtml).addTo(map3d);
+    map3dActivePopup = popup;
+    map3dActivePopupPlanId = planId;
+
+    const mk = map3dMarkersById[planId];
+    const el = mk && mk.getElement();
+    const wrap = el && el.querySelector('.mendigo-drop-wrap');
+    if (wrap) wrap.classList.add('is-selected');
+
+    popup.on('close', () => {
+      if (map3dActivePopup === popup) {
+        map3dActivePopup = null;
+        if (map3dActivePopupPlanId === planId) {
+          const curEl = map3dMarkersById[planId] && map3dMarkersById[planId].getElement();
+          const curWrap = curEl && curEl.querySelector('.mendigo-drop-wrap');
+          if (curWrap) curWrap.classList.remove('is-selected');
+          map3dActivePopupPlanId = null;
+        }
+      }
+    });
+  }
+
+  function createCirclePolygonCoords(lat, lng, radiusKm, steps = 64) {
+    const coords = [];
+    const dLat = radiusKm / 111.32;
+    const dLng = radiusKm / (111.32 * Math.max(0.15, Math.cos(lat * Math.PI / 180)));
+    for (let i = 0; i < steps; i++) {
+      const theta = (i / steps) * 2 * Math.PI;
+      coords.push([lng + dLng * Math.cos(theta), lat + dLat * Math.sin(theta)]);
+    }
+    coords.push(coords[0]);
+    return coords;
+  }
+
+  function renderMap3DRadiusOverlay() {
+    if (!map3d || !map3dReady) return;
+    if (map3dRadiusCenterMarker) { map3dRadiusCenterMarker.remove(); map3dRadiusCenterMarker = null; }
+    const src = map3d.getSource('radius-3d');
+    if (!src) return;
+
+    if (rouletteMapPickerActive && roulettePickerSubMode === 'radius' && rouletteRadiusCenter) {
+      src.setData({
+        type: 'FeatureCollection',
+        features: [{
+          type: 'Feature',
+          geometry: { type: 'Polygon', coordinates: [createCirclePolygonCoords(rouletteRadiusCenter.lat, rouletteRadiusCenter.lng, rouletteRadiusKm)] },
+          properties: {}
+        }]
+      });
+      const el = document.createElement('div');
+      el.innerHTML = `<div class="rmp-center-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>`;
+      map3dRadiusCenterMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([rouletteRadiusCenter.lng, rouletteRadiusCenter.lat])
+        .addTo(map3d);
+    } else {
+      src.setData({ type: 'FeatureCollection', features: [] });
+    }
+  }
+
+  function renderMap3DData() {
+    if (!map3d || !map3dReady) return;
+
+    const size = Number(state.settings.pinSize) || 24;
+    const showLabels = Boolean(state.settings.showPinLabels);
+    const pinStyle = state.settings.pinStyle || 'classic';
+    const zoomPreset = state.settings.markerZoomPreset || 'normal';
+    const shouldRenderAnyGpx = showAllGpx || Boolean(focusedGpxPlanId);
+
+    const settingsSig = [
+      size, showLabels ? 1 : 0, pinStyle, zoomPreset,
+      state.settings.multiCategoryIcon || '',
+      state.settings.multiCategoryColor || '',
+      state.settings.markerTipHeight ?? 1,
+      state.settings.markerCatColorMode || 'tint'
+    ].join('~');
+    const modeSig = [
+      rouletteMapPickerActive ? 'R' : '0',
+      roulettePickerSubMode,
+      itinMapPickerActive ? 'I' : '0',
+      activeMapItineraryId || ''
+    ].join(':');
+
+    const allCats = getAllCategories();
+    const catById = new Map(allCats.map(c => [c.id, c]));
+    const activeTripPlanIds = activeMapItineraryId ? getVisibleActiveItineraryPlanIds() : null;
+    const itinOrderMap = itinMapPickerActive
+      ? new Map(getItinMapPickerIdsRef().map((id, i) => [id, i]))
+      : null;
+
+    const visibleIds = new Set();
+    const gpxFeatures = [];
+
+    state.plans.forEach(plan => {
+      if (typeof plan.lat !== 'number' || typeof plan.lng !== 'number') return;
+      if (!doesPlanPassMapFilter(plan)) return;
+      visibleIds.add(plan.id);
+
+      const status = getPlanStatus(plan);
+      const statusColor = status === 'done' ? '#16a34a' : status === 'partial' ? '#eab308' : '#ef4444';
+      const catIds = getPlanCategoryIds(plan);
+      const planCats = catIds.map(cid => catById.get(cid)).filter(Boolean);
+      const mainCat = planCats[0] || DEFAULT_CATEGORIES[0];
+      const routeFillColor = getEffectiveRouteColor(plan, planCats);
+      const isMultiCat = planCats.length > 1;
+      const isFav = isPlanFavorite(plan);
+      const isWant = isPlanWantToGo(plan);
+      const inRoulette = rouletteMapPickerActive && isPlanSelectedForRoulette(plan);
+      const inRadiusPreview = rouletteMapPickerActive && roulettePickerSubMode === 'radius' && rouletteRadiusCenter &&
+        haversineKm(rouletteRadiusCenter.lat, rouletteRadiusCenter.lng, plan.lat, plan.lng) <= rouletteRadiusKm;
+      const itinOrderIdx = itinOrderMap && itinOrderMap.has(plan.id) ? itinOrderMap.get(plan.id) : -1;
+      const inItinPicker = itinOrderIdx !== -1;
+      const inActiveItin = Boolean(activeTripPlanIds && activeTripPlanIds.has(plan.id));
+
+      const markerSig = [
+        plan.lat, plan.lng, status, routeFillColor, mainCat.id, mainCat.emoji || '',
+        isMultiCat ? 1 : 0, isFav ? 1 : 0, isWant ? 1 : 0,
+        inRoulette ? 1 : 0, inRadiusPreview ? 1 : 0, itinOrderIdx, inActiveItin ? 1 : 0,
+        plan.name || '', settingsSig, modeSig
+      ].join('|');
+
+      if (!map3dMarkersById[plan.id] || map3dMarkerSigById[plan.id] !== markerSig) {
+        if (map3dMarkersById[plan.id]) map3dMarkersById[plan.id].remove();
+
+        let extraPinClass = '';
+        if (rouletteMapPickerActive) {
+          extraPinClass = inRoulette ? 'rmp-selected' : (inRadiusPreview ? 'rmp-in-radius' : 'rmp-unselected');
+        } else if (itinMapPickerActive) {
+          extraPinClass = inItinPicker ? 'imp-selected' : 'imp-unselected';
+        } else if (activeMapItineraryId) {
+          extraPinClass = inActiveItin ? 'itin-pin-highlighted' : 'itin-pin-dimmed';
+        }
+
+        const flagFontPx = Math.max(10, Math.min(14, Math.round(size * 0.42)));
+        const badgesHtml = `
+          ${isFav ? `<span class="pin-flag-badge pin-flag-fav" style="font-size:${flagFontPx}px;" title="Favorita">✨</span>` : ''}
+          ${isWant ? `<span class="pin-flag-badge pin-flag-want" style="font-size:${flagFontPx}px;" title="Quiero ir">💥</span>` : ''}
+          ${inRoulette ? `<span class="rmp-pin-check">✓</span>` : ''}
+          ${inItinPicker ? `<span class="imp-pin-order">${itinOrderIdx + 1}</span>` : ''}
+        `;
+
+        const el = document.createElement('div');
+        el.style.cursor = 'pointer';
+        let anchor = 'center';
+
+        if (pinStyle === 'anillo' || pinStyle === 'punto') {
+          anchor = 'bottom';
+          const zoomScaleMap = { far: 0.72, normal: 1, active: 1.18 };
+          const mult = Math.max(0.6, (zoomScaleMap[zoomPreset] || 1) * (size / 24));
+          const labelHtml = (showLabels || zoomPreset === 'active')
+            ? `<div class="pin-label-tag" style="position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:4px;background:rgba(255,255,255,0.95);color:#0f172a;border:1px solid ${DROP_STATUS_COLOR[status] || '#cbd5e1'};pointer-events:none;">${escapeHtml(plan.name)}</div>`
+            : '';
+          const built = buildDropPinHtml({
+            styleId: pinStyle, status, routeColor: routeFillColor, cat: mainCat,
+            isMulti: isMultiCat, mult, opts: state.settings, badgesHtml, labelHtml, extraPinClass
+          });
+          el.innerHTML = built.html;
+        } else {
+          const emoji = isMultiCat
+            ? getMultiCategoryIconHtml(Math.round(size * 0.58))
+            : renderCategoryIconHtml((mainCat && (mainCat.emoji || mainCat.id)) || 'montana-cimas', Math.round(size * 0.58), '#ffffff');
+          const borderWidth = Math.max(3, Math.round(size * 0.14));
+          const pinShadowStyle = (!rouletteMapPickerActive && !itinMapPickerActive && !activeMapItineraryId)
+            ? `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88), 0 0 0 1.5px rgba(15,23,42,0.28);`
+            : `box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.88);`;
+          el.innerHTML = `
+            <div style="display:flex; flex-direction:column; align-items:center; position:relative;">
+              <div class="custom-pin ${extraPinClass}" style="position:relative; width:${size}px; height:${size}px; background:${escapeHtml(routeFillColor)}; border:${borderWidth}px solid ${statusColor}; font-size:${Math.round(size * 0.46)}px; ${pinShadowStyle}">
+                ${emoji}${badgesHtml}
+              </div>
+              ${showLabels ? `<div class="pin-label-tag" style="border:1.5px solid ${statusColor};">${escapeHtml(plan.name)}</div>` : ''}
+            </div>
+          `;
+        }
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (rouletteMapPickerActive) togglePlanInRouletteFromMap(plan.id);
+          else if (itinMapPickerActive) togglePlanInItinFromMap(plan.id);
+          else openPlan3DPopup(plan.id);
+        });
+
+        const mk = new maplibregl.Marker({ element: el, anchor }).setLngLat([plan.lng, plan.lat]).addTo(map3d);
+        if (map3dActivePopupPlanId === plan.id) {
+          const w = el.querySelector('.mendigo-drop-wrap');
+          if (w) w.classList.add('is-selected');
+        }
+        map3dMarkersById[plan.id] = mk;
+        map3dMarkerSigById[plan.id] = markerSig;
+      }
+
+      if (shouldRenderAnyGpx && (showAllGpx || plan.id === focusedGpxPlanId)) {
+        getPlanGpxEntries(plan).forEach(entry => {
+          const pts = getOptimizedGpxPoints(entry.gpx.points, 280)
+            .filter(pt => Array.isArray(pt) && typeof pt[0] === 'number' && typeof pt[1] === 'number')
+            .map(pt => [pt[1], pt[0]]); // [lat, lng] -> [lng, lat]
+          if (pts.length < 2) return;
+          gpxFeatures.push({
+            type: 'Feature',
+            geometry: { type: 'LineString', coordinates: pts },
+            properties: {
+              planId: plan.id,
+              planName: plan.name || '',
+              linkLabel: entry.linkLabel || '',
+              distanceKm: entry.gpx.distanceKm ?? '?',
+              elevationGain: entry.gpx.elevationGain || 0,
+              statusLabel: entry.done ? '✓ Hecha' : 'Pendiente',
+              color: entry.done ? routeFillColor : '#000000'
+            }
+          });
+        });
+      }
+    });
+
+    Object.keys(map3dMarkersById).forEach(id => {
+      if (!visibleIds.has(id)) {
+        map3dMarkersById[id].remove();
+        delete map3dMarkersById[id];
+        delete map3dMarkerSigById[id];
+      }
+    });
+
+    const gpxSrc = map3d.getSource('gpx-3d');
+    if (gpxSrc) gpxSrc.setData({ type: 'FeatureCollection', features: gpxFeatures });
+
+    renderMap3DRadiusOverlay();
+  }
+
+  function renderMap3DItineraryOverlay() {
+    if (!map3d || !map3dReady) return;
+    map3dItinBadgeMarkers.forEach(m => m.remove());
+    map3dItinBadgeMarkers = [];
+
+    const src = map3d.getSource('itin-3d');
+    const trip = getActiveSavedItineraryObj();
+    if (!src || !trip || !activeMapItineraryId) {
+      if (src) src.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+
+    const features = (lastItinLegResults || [])
+      .filter(item => item && item.result && Array.isArray(item.result.coords) && item.result.coords.length >= 2)
+      .map(item => {
+        const leg = item.leg;
+        const res = item.result;
+        const isTransfer = Boolean(leg.isTransfer);
+        const headerTxt = isTransfer
+          ? `Cambio Día ${leg.dayNumber} → Día ${leg.toDayNumber}`
+          : `Día ${leg.dayNumber} · Parada ${leg.stopIdx + 1} → ${leg.toStopIdx + 1}`;
+        const modeTxt = res.isRoad
+          ? `${res.distanceKm.toFixed(1)} km por carretera${res.durationMin !== null ? ` · ~${formatDurationEs(res.durationMin)}` : ''}`
+          : `⋯ ${res.distanceKm.toFixed(1)} km en línea recta`;
+        return {
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: res.coords.map(pt => [pt[1], pt[0]]) },
+          properties: {
+            color: leg.color || '#1d4ed8',
+            headerTxt,
+            fromName: leg.from ? leg.from.name : '',
+            toName: leg.to ? leg.to.name : '',
+            modeTxt
+          }
+        };
+      });
+    src.setData({ type: 'FeatureCollection', features });
+
+    const { dayBlocks } = buildActiveItineraryPlan(trip);
+    const byPlanId = new Map();
+    dayBlocks.forEach(blk => {
+      blk.stops.forEach((plan, sIdx) => {
+        if (!byPlanId.has(plan.id)) byPlanId.set(plan.id, { plan, entries: [] });
+        byPlanId.get(plan.id).entries.push({ dayNumber: blk.dayNumber, stopNumber: sIdx + 1, color: blk.color });
+      });
+    });
+
+    byPlanId.forEach(({ plan, entries }) => {
+      const badgeLabel = activeMapItinDayFilter !== 'all'
+        ? entries.map(e => `${e.stopNumber}`).join('·')
+        : entries.map(e => `D${e.dayNumber}·${e.stopNumber}`).join(' ');
+      const el = document.createElement('div');
+      el.className = 'itin-stop-badge-wrap';
+      el.style.cursor = 'pointer';
+      el.innerHTML = `<span class="itin-stop-badge" style="background:${escapeHtml(entries[0].color)};">${escapeHtml(badgeLabel)}</span>`;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearMap3DPopup();
+        const tags = entries.map(en =>
+          `<span style="display:inline-block; background:${escapeHtml(en.color)}; color:#fff; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-right:3px;">Día ${en.dayNumber} · Parada ${en.stopNumber}</span>`
+        ).join('');
+        const popup = new maplibregl.Popup({ offset: 36 }).setLngLat([plan.lng, plan.lat]).setHTML(`
+          <div style="min-width:175px; font-family:inherit;">
+            <div style="margin-bottom:4px;">${tags}</div>
+            <div style="font-weight:800; font-size:13.5px; margin-bottom:2px; display:flex; align-items:center; gap:2px;">${getPlanCategoryEmojiHtml(plan, 14)}<span>${escapeHtml(plan.name)}</span></div>
+            ${plan.location ? `<div style="font-size:11.5px; color:#5b6960; margin-bottom:6px;">${escapeHtml(plan.location)}</div>` : ''}
+            <button onclick="openPlanInSites('${escapeHtml(plan.id)}')" style="width:100%; padding:6px; border:none; border-radius:8px; background:#0b3b2b; color:#fff; font-weight:700; cursor:pointer; font-size:12px;">Ver ficha y enlaces</button>
+          </div>
+        `).addTo(map3d);
+        map3dActivePopup = popup;
+        popup.on('close', () => { if (map3dActivePopup === popup) map3dActivePopup = null; });
+      });
+      const bm = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -28] })
+        .setLngLat([plan.lng, plan.lat])
+        .addTo(map3d);
+      map3dItinBadgeMarkers.push(bm);
+    });
   }
 
   function toggleAllGpx() {
@@ -4375,12 +5199,14 @@ border-radius: 18px;
   }
 
   function applyDropCssVars() {
-    const mapEl = document.getElementById('map');
-    if (!mapEl) return;
     const bw = Number(state.settings.markerBorderWidth ?? 3.5);
     const shAlpha = Math.min(0.45, (Number(state.settings.markerShadowOpacity ?? 24) / 100) * 0.95).toFixed(2);
-    mapEl.style.setProperty('--drop-stroke-w', `${bw}`);
-    mapEl.style.setProperty('--drop-shadow-alpha', shAlpha);
+    ['map', 'map-3d'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.setProperty('--drop-stroke-w', `${bw}`);
+      el.style.setProperty('--drop-shadow-alpha', shAlpha);
+    });
   }
 
   function getDropMetrics(tipHeightIdx) {
@@ -4489,7 +5315,7 @@ border-radius: 18px;
     return icon;
   }
 
-  function renderMapMarkers() {
+  function renderMapMarkers(forceReset = false) {
     if (!markersLayer) return;
 
     const size = Number(state.settings.pinSize) || 24;
@@ -4497,6 +5323,11 @@ border-radius: 18px;
     const pinStyle = state.settings.pinStyle || 'classic';
     const zoomPreset = state.settings.markerZoomPreset || 'normal';
     const farZoom = isFarZoomMode();
+    if (forceReset || (lastRenderedFarZoom !== null && lastRenderedFarZoom !== farZoom)) {
+      markersLayer.clearLayers();
+      mapMarkersById = {};
+      mapMarkerSigById = {};
+    }
     lastRenderedFarZoom = farZoom;
     const shouldRenderAnyGpx = showAllGpx || Boolean(focusedGpxPlanId);
 
@@ -4775,6 +5606,7 @@ border-radius: 18px;
       });
     }
 
+    if (is3DMode && map3d) renderMap3DData();
     renderMapFilterPanel();
   }
 
@@ -4782,6 +5614,19 @@ border-radius: 18px;
     const visiblePlans = state.plans.filter(p => typeof p.lat === 'number' && typeof p.lng === 'number' && doesPlanPassMapFilter(p));
     const coords = visiblePlans.map(p => [p.lat, p.lng]);
     if (searchedPlace) coords.push([searchedPlace.lat, searchedPlace.lng]);
+
+    if (is3DMode && map3d) {
+      if (coords.length === 0) {
+        map3d.flyTo({ center: [-1.5, 42.85], zoom: 7, pitch: 52 });
+      } else if (coords.length === 1) {
+        map3d.flyTo({ center: [coords[0][1], coords[0][0]], zoom: 12, pitch: 58 });
+      } else {
+        const b = new maplibregl.LngLatBounds([coords[0][1], coords[0][0]], [coords[0][1], coords[0][0]]);
+        coords.forEach(pt => b.extend([pt[1], pt[0]]));
+        map3d.fitBounds(b, { padding: 50, pitch: 52 });
+      }
+      return;
+    }
 
     if (coords.length === 0) {
       map.setView([42.85, -1.5], 8);
@@ -5535,7 +6380,8 @@ border-radius: 18px;
     if (!plan) return;
     switchTab('map');
     setTimeout(() => {
-      map.flyTo([plan.lat, plan.lng], 13);
+      if (is3DMode && map3d) map3d.flyTo({ center: [plan.lng, plan.lat], zoom: 12.5, pitch: 58 });
+      else map.flyTo([plan.lat, plan.lng], 13);
     }, 100);
   }
 
@@ -5552,7 +6398,15 @@ border-radius: 18px;
       : (isValidGpx(plan.gpx) ? plan.gpx : null);
     switchTab('map');
     setTimeout(() => {
-      if (targetGpx) {
+      if (is3DMode && map3d) {
+        if (targetGpx && targetGpx.points.length > 0) {
+          const b = new maplibregl.LngLatBounds([targetGpx.points[0][1], targetGpx.points[0][0]], [targetGpx.points[0][1], targetGpx.points[0][0]]);
+          targetGpx.points.forEach(pt => b.extend([pt[1], pt[0]]));
+          map3d.fitBounds(b, { padding: 55, pitch: 56 });
+        } else {
+          map3d.flyTo({ center: [plan.lng, plan.lat], zoom: 12.5, pitch: 58 });
+        }
+      } else if (targetGpx) {
         map.fitBounds(L.latLngBounds(targetGpx.points), { padding: [55, 55] });
       } else {
         map.flyTo([plan.lat, plan.lng], 13);
@@ -5871,18 +6725,12 @@ border-radius: 18px;
       return `<button type="button" class="emoji-opt ${isAct ? 'active' : ''}" title="${escapeHtml(ic.idx + ' · ' + ic.label)}" onclick="setMultiCategoryIcon('${escapeHtml(ic.id)}')">${renderCategorySvg(ic.id, 17, ic.color || 'currentColor')}</button>`;
     }).join('');
 
-    ['s-multicat-preview', 'cm-multicat-preview'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = previewHtml;
-    });
-    ['s-multicat-presets', 'cm-multicat-presets'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = presetsHtml;
-    });
-    ['s-multicat-emoji-presets', 'cm-multicat-emoji-presets'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = emojiPresetsHtml;
-    });
+    const cmPrevEl = document.getElementById('cm-multicat-preview');
+    if (cmPrevEl) cmPrevEl.innerHTML = previewHtml;
+    const cmPresetsEl = document.getElementById('cm-multicat-presets');
+    if (cmPresetsEl) cmPresetsEl.innerHTML = presetsHtml;
+    const cmEmojiEl = document.getElementById('cm-multicat-emoji-presets');
+    if (cmEmojiEl) cmEmojiEl.innerHTML = emojiPresetsHtml;
   }
 
   function setMultiCategoryColor(color) {
@@ -6743,12 +7591,15 @@ border-radius: 18px;
     document.getElementById('s-pinsize').value = state.settings.pinSize || 24;
     document.getElementById('s-pinsize-val').textContent = state.settings.pinSize || 24;
     document.getElementById('s-labels').value = String(Boolean(state.settings.showPinLabels));
+    const farZoomToggle = document.getElementById('toggle-far-zoom');
+    if (farZoomToggle) {
+      farZoomToggle.checked = state.settings.farZoomDots !== false;
+    }
     document.getElementById('s-sound').value = String(state.settings.rouletteSound !== false);
     document.getElementById('s-apikey').value = state.settings.geminiApiKey || '';
     document.getElementById('s-drop-border').value = state.settings.markerBorderWidth ?? 3.5;
     document.getElementById('s-drop-shadow').value = state.settings.markerShadowOpacity ?? 24;
     document.getElementById('s-drop-tip').value = state.settings.markerTipHeight ?? 1;
-    renderMultiCategoryColorPickers();
     renderPinStyleCards();
     document.getElementById('settings-modal').classList.add('open');
   }
@@ -6768,11 +7619,16 @@ border-radius: 18px;
   function updateSettings() {
     const pinSize = Number(document.getElementById('s-pinsize').value) || 24;
     document.getElementById('s-pinsize-val').textContent = pinSize;
+    const farZoomToggle = document.getElementById('toggle-far-zoom');
+    const prevFarZoomDots = state.settings.farZoomDots !== false;
+    const nextFarZoomDots = farZoomToggle ? farZoomToggle.checked : prevFarZoomDots;
+    const farZoomChanged = prevFarZoomDots !== nextFarZoomDots;
     state.settings = {
       ...state.settings,
       defaultTile: document.getElementById('s-tile').value,
       pinSize,
       showPinLabels: document.getElementById('s-labels').value === 'true',
+      farZoomDots: nextFarZoomDots,
       rouletteSound: document.getElementById('s-sound').value === 'true',
       markerBorderWidth: Number(document.getElementById('s-drop-border').value),
       markerShadowOpacity: Number(document.getElementById('s-drop-shadow').value),
@@ -6780,8 +7636,10 @@ border-radius: 18px;
       geminiApiKey: document.getElementById('s-apikey').value.trim()
     };
     saveState();
+    applyDropCssVars();
     renderPinStyleCards();
-    renderMapMarkers();
+    renderMapMarkers(farZoomChanged);
+    if (is3DMode && map3d) { updateMap3DBaseLayer(); renderMap3DData(); }
   }
 
   function renderPinStyleCards() {
@@ -9003,6 +9861,7 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
       addDottedItinLineToLayer(item.leg, item.result);
     });
     addStopBadgesAndFallbackPins(dayBlocks);
+    if (is3DMode && map3d) renderMap3DItineraryOverlay();
   }
 
   function renderSavedItinDrawerUI(trip, dayBlocks, legEntries, pendingLegsCount) {
@@ -9151,6 +10010,17 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
       }
     });
     if (coords.length === 0) return;
+    if (is3DMode && map3d) {
+      if (coords.length === 1) {
+        map3d.flyTo({ center: [coords[0][1], coords[0][0]], zoom: 12, pitch: 56 });
+      } else {
+        const b = new maplibregl.LngLatBounds([coords[0][1], coords[0][0]], [coords[0][1], coords[0][0]]);
+        coords.forEach(pt => b.extend([pt[1], pt[0]]));
+        const bottomPad = activeMapItinCollapsed ? 90 : Math.min(280, Math.round((window.innerHeight || 600) * 0.45));
+        map3d.fitBounds(b, { padding: { top: 78, left: 40, right: 40, bottom: bottomPad }, pitch: 50 });
+      }
+      return;
+    }
     if (coords.length === 1) {
       map.flyTo(coords[0], 13);
       return;
@@ -9162,6 +10032,11 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
   function focusItineraryStopOnMap(planId, dayNumber, stopNumber, color) {
     const plan = state.plans.find(p => p.id === planId);
     if (!plan || !map) return;
+    if (is3DMode && map3d) {
+      map3d.flyTo({ center: [plan.lng, plan.lat], zoom: Math.max(map3d.getZoom(), 11.5), pitch: 58 });
+      setTimeout(() => openPlan3DPopup(plan.id), 300);
+      return;
+    }
     map.flyTo([plan.lat, plan.lng], Math.max(map.getZoom(), 12));
     setTimeout(() => {
       openItineraryStopPopup(plan, [{ dayNumber, stopNumber, color }]);
@@ -9269,7 +10144,8 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
 
     switchTab('map');
     setTimeout(() => {
-      if (map) map.invalidateSize();
+      if (is3DMode && map3d) map3d.resize();
+      else if (map) map.invalidateSize();
       renderSavedItineraryOnMap(true, false);
     }, 100);
   }
@@ -9414,8 +10290,236 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
       itinRoutingInProgress = false;
       if (savedItinLayer) savedItinLayer.clearLayers();
       renderMapMarkers();
+      if (is3DMode && map3d) renderMap3DItineraryOverlay();
     }
     updateItinMapFloatingBtn();
+  }
+
+  /* ---------------- WEB SHARE TARGET (manifest_3.json + sw_3.js) ---------------- */
+  const SHARED_INBOX_KEY = 'mendigo_shared_inbox_v1';
+
+  function extractFirstUrl(text) {
+    if (!text) return '';
+    const match = String(text).match(/https?:\/\/[^\s"'<>]+/i);
+    return match ? match[0].replace(/[),.;!?]+$/, '') : '';
+  }
+
+  function getSharedInbox() {
+    try {
+      const raw = localStorage.getItem(SHARED_INBOX_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveSharedInbox(items) {
+    try {
+      localStorage.setItem(SHARED_INBOX_KEY, JSON.stringify(items.slice(0, 100)));
+    } catch (_) {}
+    updateLinksNavBadge();
+  }
+
+  function updateLinksNavBadge() {
+    const badge = document.getElementById('nav-links-badge');
+    if (!badge) return;
+    const count = getSharedInbox().length;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.classList.toggle('visible', count > 0);
+  }
+
+  function detectLinkSource(url) {
+    if (!url) return 'Texto';
+    const u = url.toLowerCase();
+    if (u.includes('instagram.com')) return 'Instagram';
+    if (u.includes('tiktok.com')) return 'TikTok';
+    if (u.includes('wikiloc.com')) return 'Wikiloc';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+    if (u.includes('google.com/maps') || u.includes('maps.app.goo.gl')) return 'Maps';
+    return 'Web';
+  }
+
+  function escapeInboxHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatInboxDate(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function addManualInboxLink() {
+    const urlEl = document.getElementById('inbox-new-url');
+    const titleEl = document.getElementById('inbox-new-title');
+    const noteEl = document.getElementById('inbox-new-note');
+    const rawUrl = (urlEl?.value || '').trim();
+    const extracted = extractFirstUrl(rawUrl) || rawUrl;
+    const title = (titleEl?.value || '').trim();
+    const note = (noteEl?.value || '').trim();
+
+    if (!extracted && !title && !note) {
+      if (typeof showToast === 'function') showToast('Pega un enlace o escribe una nota');
+      return;
+    }
+
+    const inbox = getSharedInbox();
+    const item = {
+      id: `shr_${Date.now().toString(36)}`,
+      title: title || (extracted ? `Enlace (${detectLinkSource(extracted)})` : note.slice(0, 60)),
+      url: extracted,
+      note,
+      receivedAt: new Date().toISOString()
+    };
+    inbox.unshift(item);
+    saveSharedInbox(inbox);
+
+    if (urlEl) urlEl.value = '';
+    if (titleEl) titleEl.value = '';
+    if (noteEl) noteEl.value = '';
+
+    renderInboxLinks();
+    if (typeof showToast === 'function') showToast('Enlace guardado en la bandeja');
+  }
+
+  function deleteInboxLink(id) {
+    const inbox = getSharedInbox().filter(item => item.id !== id);
+    saveSharedInbox(inbox);
+    renderInboxLinks();
+    if (typeof showToast === 'function') showToast('Enlace eliminado');
+  }
+
+  function clearInboxLinks() {
+    if (!getSharedInbox().length) return;
+    if (!confirm('¿Vaciar todos los enlaces guardados?')) return;
+    saveSharedInbox([]);
+    renderInboxLinks();
+    if (typeof showToast === 'function') showToast('Bandeja de enlaces vaciada');
+  }
+
+  function createPlanFromInboxLink(id) {
+    const item = getSharedInbox().find(x => x.id === id);
+    if (!item || typeof openPlanModal !== 'function') return;
+
+    openPlanModal();
+    const nameEl = document.getElementById('f-name');
+    const descEl = document.getElementById('f-desc');
+    if (nameEl) nameEl.value = item.title || '';
+    if (descEl) descEl.value = item.note || '';
+
+    const linksWrap = document.getElementById('f-links-container');
+    if (linksWrap && item.url) {
+      let urlInput = linksWrap.querySelector('input.fl-url, input[type="url"], input[placeholder*="http"]');
+      if (!urlInput && typeof addFormLinkRow === 'function') {
+        addFormLinkRow();
+        urlInput = linksWrap.querySelector('input.fl-url, input[type="url"], input[placeholder*="http"]');
+      }
+      if (urlInput) {
+        urlInput.value = item.url;
+        urlInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    if (typeof updateModalFavoriteState === 'function') updateModalFavoriteState();
+  }
+
+  function renderInboxLinks() {
+    const listEl = document.getElementById('links-inbox-list');
+    const clearBtn = document.getElementById('btn-clear-inbox');
+    const query = (document.getElementById('inbox-search')?.value || '').trim().toLowerCase();
+    const allItems = getSharedInbox();
+    updateLinksNavBadge();
+
+    if (clearBtn) clearBtn.style.display = allItems.length ? '' : 'none';
+    if (!listEl) return;
+
+    const filtered = query
+      ? allItems.filter(it =>
+          (it.title || '').toLowerCase().includes(query) ||
+          (it.url || '').toLowerCase().includes(query) ||
+          (it.note || '').toLowerCase().includes(query)
+        )
+      : allItems;
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="link-inbox-empty">${allItems.length ? 'No hay enlaces que coincidan con la búsqueda.' : 'Aún no hay enlaces guardados.<br>Comparte un link a MendiGo o pégalo arriba.'}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+      const source = detectLinkSource(item.url);
+      const dateStr = formatInboxDate(item.receivedAt);
+      const safeTitle = escapeInboxHtml(item.title || 'Enlace guardado');
+      const safeUrl = escapeInboxHtml(item.url || '');
+      const safeNote = escapeInboxHtml(item.note || '');
+      const safeId = escapeInboxHtml(item.id);
+      return `
+        <div class="link-inbox-card">
+          <div class="link-inbox-top">
+            <div class="link-inbox-title">${safeTitle}</div>
+            <span class="link-source-pill">${escapeInboxHtml(source)}</span>
+          </div>
+          ${safeUrl ? `<a class="link-inbox-url" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a>` : ''}
+          ${safeNote ? `<div class="link-inbox-note">${safeNote}</div>` : ''}
+          ${dateStr ? `<div class="link-inbox-meta">Recibido: ${escapeInboxHtml(dateStr)}</div>` : ''}
+          <div class="link-inbox-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="createPlanFromInboxLink('${safeId}')">Crear plan</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="deleteInboxLink('${safeId}')">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function handleIncomingShareTarget() {
+    const params = new URLSearchParams(window.location.search);
+    const sharedUrlParam = (params.get('shared_url') || '').trim();
+    const sharedTextParam = (params.get('shared_text') || '').trim();
+    const sharedTitleParam = (params.get('shared_title') || '').trim();
+
+    if (!sharedUrlParam && !sharedTextParam && !sharedTitleParam) return;
+
+    const extractedUrl =
+      extractFirstUrl(sharedUrlParam) ||
+      extractFirstUrl(sharedTextParam) ||
+      extractFirstUrl(sharedTitleParam);
+
+    const cleanTitle = (sharedTitleParam && sharedTitleParam !== extractedUrl) ? sharedTitleParam : '';
+    const cleanText = sharedTextParam
+      .replace(extractedUrl || '', '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    const item = {
+      id: `shr_${Date.now().toString(36)}`,
+      title: cleanTitle || (cleanText ? cleanText.slice(0, 60) : (extractedUrl ? `Ruta (${detectLinkSource(extractedUrl)})` : 'Ruta compartida')),
+      url: extractedUrl || sharedUrlParam,
+      note: cleanText,
+      receivedAt: new Date().toISOString()
+    };
+
+    const inbox = getSharedInbox();
+    if (!inbox.some(x => x.url && x.url === item.url && x.title === item.title)) {
+      inbox.unshift(item);
+      saveSharedInbox(inbox);
+    }
+
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    } catch (_) {}
+
+    renderInboxLinks();
+    if (typeof switchTab === 'function') switchTab('links');
+
+    if (typeof showToast === 'function') {
+      showToast(item.url ? 'Enlace guardado en la pestaña Enlaces' : 'Texto compartido guardado en Enlaces');
+    }
   }
 
   /* ---------------- BOOT ---------------- */
@@ -9429,7 +10533,9 @@ Asegúrate de que las rutas de cada opción estén geográficamente cerca entre 
     renderItinerary();
     renderMultiDayBuilder();
     renderSavedItineraries();
+    renderInboxLinks();
     gpxHydrationPromise = hydrateAndMigrateGpxFromIDB();
+    handleIncomingShareTarget();
   });
 
   if ('serviceWorker' in navigator) {
