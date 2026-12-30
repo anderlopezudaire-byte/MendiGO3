@@ -2855,7 +2855,7 @@ border-radius: 18px;
           </div>
           <div style="display:flex; gap:6px;">
             <span class="cat-emoji-preview" id="ic-emoji-preview" title="Vista previa del icono"></span>
-            <input type="text" id="ic-emoji" value="chincheta" maxlength="40" style="width:98px; text-align:center; font-size:12.5px; padding:6px 8px; border-radius:9px; border:1px solid var(--border); background:#fff;" title="ID de icono o emoji" oninput="syncInlineEmojiHighlight(this.value)" />
+            <input type="text" id="ic-emoji" value="chincheta" maxlength="40" style="width:98px; text-align:center; font-size:12.5px; padding:6px 8px; border-radius:9px; border:1px solid var(--border); background:#fff;" title="ID de icono SVG" oninput="syncInlineEmojiHighlight(this.value)" />
             <input type="text" id="ic-name" placeholder="Nombre (ej. Mirador, Ibón, Pájaros, Vivac...)" style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid var(--border); font-size:13px; background:#fff;" />
           </div>
           <div class="emoji-picker-row" id="ic-emoji-presets"></div>
@@ -2991,21 +2991,12 @@ border-radius: 18px;
           </div>
           <div class="drop-preview-strip" id="s-drop-preview-strip"></div>
 
-          <div class="grid-2">
-            <div>
-              <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">Zoom / Escala</div>
-              <div class="alpine-seg" id="s-drop-zoom">
-                <button type="button" data-val="far" onclick="setDropSetting('markerZoomPreset','far')">Lejos</button>
-                <button type="button" data-val="normal" onclick="setDropSetting('markerZoomPreset','normal')">Normal</button>
-                <button type="button" data-val="active" onclick="setDropSetting('markerZoomPreset','active')">Activo</button>
-              </div>
-            </div>
-            <div>
-              <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">Icono interior</div>
-              <div class="alpine-seg" id="s-drop-iconmode">
-                <button type="button" data-val="svg" onclick="setDropSetting('markerIconMode','svg')">SVG limpios</button>
-                <button type="button" data-val="emoji" onclick="setDropSetting('markerIconMode','emoji')">Emojis</button>
-              </div>
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">Zoom / Escala</div>
+            <div class="alpine-seg" id="s-drop-zoom">
+              <button type="button" data-val="far" onclick="setDropSetting('markerZoomPreset','far')">Lejos</button>
+              <button type="button" data-val="normal" onclick="setDropSetting('markerZoomPreset','normal')">Normal</button>
+              <button type="button" data-val="active" onclick="setDropSetting('markerZoomPreset','active')">Activo</button>
             </div>
           </div>
 
@@ -3047,7 +3038,7 @@ border-radius: 18px;
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
           <label style="margin:0;">Rutas con varias categorías (+1)</label>
           <div style="display:flex; gap:4px;">
-            <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar emoticono creado por defecto">↺ Emoticono</button>
+            <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar icono SVG creado por defecto">↺ Icono</button>
             <button type="button" class="radius-pill" onclick="resetMultiCategoryColor()" title="Volver al morado por defecto">↺ Morado</button>
           </div>
         </div>
@@ -3055,7 +3046,7 @@ border-radius: 18px;
           <div id="s-multicat-preview" style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:700;"></div>
           <div style="font-size:11px; font-weight:800; color:var(--muted);">Color:</div>
           <div class="color-picker-row" id="s-multicat-presets"></div>
-          <div style="font-size:11px; font-weight:800; color:var(--muted); margin-top:2px;">Emoticono (por defecto: creado MendiGo):</div>
+          <div style="font-size:11px; font-weight:800; color:var(--muted); margin-top:2px;">Icono SVG (por defecto: creado MendiGo):</div>
           <div class="emoji-picker-row" id="s-multicat-emoji-presets" style="max-height:84px;"></div>
         </div>
       </div>
@@ -3083,7 +3074,7 @@ border-radius: 18px;
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:800; color:#5a3394;">Icono y color si tiene +1 categoría</span>
           <div style="display:flex; gap:4px;">
-            <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar emoticono creado por defecto">↺ Emoticono</button>
+            <button type="button" class="radius-pill" onclick="resetMultiCategoryIcon()" title="Usar icono SVG creado por defecto">↺ Icono</button>
             <button type="button" class="radius-pill" onclick="resetMultiCategoryColor()" title="Volver al morado por defecto">↺ Morado</button>
           </div>
         </div>
@@ -3097,7 +3088,7 @@ border-radius: 18px;
         <input type="hidden" id="cm-edit-id" />
         <div style="display:flex; gap:6px;">
           <span class="cat-emoji-preview" id="cm-emoji-preview" title="Vista previa del icono"></span>
-          <input type="text" id="cm-emoji" value="chincheta" maxlength="40" style="width:102px; text-align:center; font-size:12.5px; padding:7px 8px; border-radius:10px; border:1px solid var(--border); background:#fff;" title="ID de icono o emoji" oninput="syncManagerEmojiHighlight(this.value)" />
+          <input type="text" id="cm-emoji" value="chincheta" maxlength="40" style="width:102px; text-align:center; font-size:12.5px; padding:7px 8px; border-radius:10px; border:1px solid var(--border); background:#fff;" title="ID de icono SVG" oninput="syncManagerEmojiHighlight(this.value)" />
           <input type="text" id="cm-name" placeholder="Nombre de la categoría..." style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; background:#fff;" />
         </div>
         <div class="emoji-picker-row" id="cm-emoji-presets"></div>
@@ -3164,7 +3155,6 @@ border-radius: 18px;
       multiCategoryColor: DEFAULT_MULTI_CAT_COLOR,
       multiCategoryIcon: DEFAULT_MULTI_CAT_ICON,
       pinStyle: 'classic',
-      markerIconMode: 'svg',
       markerZoomPreset: 'normal',
       markerBorderWidth: 3.5,
       markerShadowOpacity: 24,
@@ -4435,9 +4425,8 @@ border-radius: 18px;
   function buildDropPinHtml({ styleId, status, routeColor, cat, isMulti, mult, opts, badgesHtml = '', labelHtml = '', extraPinClass = '', forPreview = false }) {
     const tipIdx = Number(opts.markerTipHeight ?? 1);
     const catMode = opts.markerCatColorMode || 'tint';
-    const iconMode = opts.markerIconMode || 'svg';
     const catKey = isMulti ? `multi:${getMultiCategoryIconSetting()}` : ((cat && (cat.emoji || cat.id)) || 'montana-cimas');
-    const cacheKey = `${styleId}|${status}|${routeColor || ''}|${catKey}|${mult.toFixed(3)}|${tipIdx}|${catMode}|${iconMode}|${extraPinClass}|${badgesHtml}|${labelHtml}|${forPreview ? 1 : 0}`;
+    const cacheKey = `${styleId}|${status}|${routeColor || ''}|${catKey}|${mult.toFixed(3)}|${tipIdx}|${catMode}|${extraPinClass}|${badgesHtml}|${labelHtml}|${forPreview ? 1 : 0}`;
     if (_dropPinHtmlCache.has(cacheKey)) {
       return _dropPinHtmlCache.get(cacheKey);
     }
@@ -4454,25 +4443,9 @@ border-radius: 18px;
     const topOffset = Math.round((drop.cy / drop.vbH) * h);
     const dotSize = Math.round(11.5 * mult);
 
-    let glyph;
-    if (iconMode === 'emoji') {
-      if (isMulti) {
-        const setting = getMultiCategoryIconSetting();
-        const ic = (setting && setting !== DEFAULT_MULTI_CAT_ICON) ? getCategoryIconByKeyOrEmoji(setting) : null;
-        glyph = (ic && ic.emoji && ic.emoji !== 'custom_combo')
-          ? `<span style="font-size:${Math.round(iconSize * 0.92)}px;line-height:1;">${escapeHtml(ic.emoji)}</span>`
-          : getMultiCategoryIconHtml(iconSize, iconColor);
-      } else {
-        const ic = getCategoryIconByKeyOrEmoji((cat && (cat.emoji || cat.id)) || 'montana-cimas');
-        glyph = (ic && ic.emoji && ic.emoji !== 'custom_combo')
-          ? `<span style="font-size:${Math.round(iconSize * 0.92)}px;line-height:1;">${escapeHtml(ic.emoji)}</span>`
-          : renderCategoryIconHtml((cat && (cat.emoji || cat.id)) || 'montana-cimas', iconSize, iconColor);
-      }
-    } else {
-      glyph = isMulti
-        ? getMultiCategoryIconHtml(iconSize, iconColor)
-        : renderCategoryIconHtml((cat && (cat.emoji || cat.id)) || 'montana-cimas', iconSize, iconColor);
-    }
+    const glyph = isMulti
+      ? getMultiCategoryIconHtml(iconSize, iconColor)
+      : renderCategoryIconHtml((cat && (cat.emoji || cat.id)) || 'montana-cimas', iconSize, iconColor);
 
     const stroke = styleId === 'punto' ? 'rgba(15,23,42,0.14)' : stColor;
     const isDot = styleId === 'punto';
@@ -4535,7 +4508,6 @@ border-radius: 18px;
       state.settings.multiCategoryIcon || '',
       state.settings.multiCategoryColor || '',
       state.settings.markerTipHeight ?? 1,
-      state.settings.markerIconMode || 'svg',
       state.settings.markerCatColorMode || 'tint'
     ].join('~');
     const modeSig = [
@@ -4655,7 +4627,7 @@ border-radius: 18px;
               labelHtml,
               extraPinClass
             });
-            icon = getCachedDropDivIcon(built, `${pinStyle}|${status}|${routeFillColor}|${isMultiCat ? 'M' : mainCat.id}|${mult.toFixed(3)}|${state.settings.markerTipHeight ?? 1}|${state.settings.markerIconMode || 'svg'}|${state.settings.markerCatColorMode || 'tint'}|${extraPinClass}|${badgesHtml}|${labelHtml}`);
+            icon = getCachedDropDivIcon(built, `${pinStyle}|${status}|${routeFillColor}|${isMultiCat ? 'M' : mainCat.id}|${mult.toFixed(3)}|${state.settings.markerTipHeight ?? 1}|${state.settings.markerCatColorMode || 'tint'}|${extraPinClass}|${badgesHtml}|${labelHtml}`);
           } else {
             const borderWidth = Math.max(3, Math.round(size * 0.14));
             const totalOuterSize = size + borderWidth * 2;
@@ -5890,7 +5862,7 @@ border-radius: 18px;
 
     const curMultiIc = getCategoryIconByKeyOrEmoji(curIcon);
     const emojiPresetsHtml = `
-      <button type="button" class="emoji-opt ${isCustomDefaultIcon ? 'active' : ''}" style="width:auto; padding:0 8px; gap:4px; font-size:11.5px; font-weight:800;" onclick="setMultiCategoryIcon('${DEFAULT_MULTI_CAT_ICON}')" title="Emoticono creado para rutas multi-categoría">
+      <button type="button" class="emoji-opt ${isCustomDefaultIcon ? 'active' : ''}" style="width:auto; padding:0 8px; gap:4px; font-size:11.5px; font-weight:800;" onclick="setMultiCategoryIcon('${DEFAULT_MULTI_CAT_ICON}')" title="Icono SVG creado para rutas multi-categoría">
         ${renderCustomMultiCatSvg(16)}
         <span>MendiGo</span>
       </button>
@@ -6819,8 +6791,6 @@ border-radius: 18px;
     });
     const zoomCur = state.settings.markerZoomPreset || 'normal';
     document.querySelectorAll('#s-drop-zoom button').forEach(b => b.classList.toggle('active', b.dataset.val === zoomCur));
-    const iconCur = state.settings.markerIconMode || 'svg';
-    document.querySelectorAll('#s-drop-iconmode button').forEach(b => b.classList.toggle('active', b.dataset.val === iconCur));
     const catCur = state.settings.markerCatColorMode || 'tint';
     document.querySelectorAll('#s-drop-catcolor button').forEach(b => b.classList.toggle('active', b.dataset.val === catCur));
 
@@ -6832,9 +6802,19 @@ border-radius: 18px;
     document.getElementById('s-val-tip').textContent = ['Baja', 'Media', 'Alta'][tip] || 'Media';
 
     const sampleCat = state.categories[0] || DEFAULT_CATEGORIES[0];
+    const realPinSize = Number(state.settings.pinSize) || 24;
+    const renderClassicPinPrev = (status, routeColor, cat, isMulti, size = realPinSize) => {
+      const statusColor = status === 'done' ? '#16a34a' : status === 'partial' ? '#eab308' : '#ef4444';
+      const borderWidth = Math.max(3, Math.round(size * 0.14));
+      const glyphSize = Math.round(size * 0.58);
+      const glyph = isMulti
+        ? getMultiCategoryIconHtml(glyphSize, '#ffffff')
+        : renderCategoryIconHtml((cat && (cat.emoji || cat.id)) || 'montana-cimas', glyphSize, '#ffffff');
+      return `<span style="box-sizing:content-box;width:${size}px;height:${size}px;border-radius:50%;background:${escapeHtml(routeColor)};border:${borderWidth}px solid ${statusColor};box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.88),0 0 0 1.5px rgba(15,23,42,0.28);display:inline-flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;">${glyph}</span>`;
+    };
     const renderCardPrev = (styleId) => {
       if (styleId === 'classic') {
-        return `<span style="width:24px;height:24px;border-radius:50%;background:${sampleCat.color || '#059669'};border:3px solid #10b981;display:flex;align-items:center;justify-content:center;">${renderCategorySvg(sampleCat.emoji || sampleCat.id, 13, '#fff')}</span>`;
+        return renderClassicPinPrev('done', sampleCat.color || '#059669', sampleCat, false, 20);
       }
       return buildDropPinHtml({
         styleId, status: 'done', routeColor: sampleCat.color || '#059669', cat: sampleCat,
@@ -6856,16 +6836,22 @@ border-radius: 18px;
         { status: 'pending', cat: state.categories[2] || sampleCat, isMulti: false },
         { status: 'done', cat: sampleCat, isMulti: true }
       ];
-      strip.innerHTML = items.map(it => buildDropPinHtml({
-        styleId: curStyle === 'classic' ? 'anillo' : curStyle,
-        status: it.status,
-        routeColor: it.isMulti ? getMultiCategoryColor() : (it.cat.color || '#059669'),
-        cat: it.cat,
-        isMulti: it.isMulti,
-        mult: 0.85,
-        opts: state.settings,
-        forPreview: true
-      }).html).join('');
+      strip.innerHTML = items.map(it => {
+        const rColor = it.isMulti ? getMultiCategoryColor() : (it.cat.color || '#059669');
+        if (curStyle === 'classic') {
+          return renderClassicPinPrev(it.status, rColor, it.cat, it.isMulti, realPinSize);
+        }
+        return buildDropPinHtml({
+          styleId: curStyle,
+          status: it.status,
+          routeColor: rColor,
+          cat: it.cat,
+          isMulti: it.isMulti,
+          mult: 0.85,
+          opts: state.settings,
+          forPreview: true
+        }).html;
+      }).join('');
     }
   }
 
