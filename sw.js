@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendigo-v11-cache';
+const CACHE_NAME = 'mendigo-v12-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,30 @@ self.addEventListener('fetch', (event) => {
     url.includes('tile.openstreetmap.org') ||
     url.includes('arcgisonline.com')
   ) {
+    return;
+  }
+
+  const reqUrl = new URL(url);
+  const isShareTarget =
+    reqUrl.origin === self.location.origin &&
+    (reqUrl.searchParams.has('shared_url') ||
+      reqUrl.searchParams.has('shared_text') ||
+      reqUrl.searchParams.has('shared_title'));
+
+  if (isShareTarget) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res.ok && res.type === 'basic' && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match('./index.html').then((cached) => cached || caches.match('./'))
+        )
+    );
     return;
   }
 
